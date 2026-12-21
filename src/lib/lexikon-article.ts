@@ -1,7 +1,7 @@
 import { contentAuthor } from "@/lib/attribution";
 import { extractFaq } from "@/lib/faq-extract";
 import { faqPageJsonLd } from "@/lib/faq-schema";
-import { isAllowedImageUrl } from "@/lib/image-hosts";
+import { isAllowedImageUrl, viaVercel } from "@/lib/image-hosts";
 import { trimMetaDescription } from "@/lib/seo";
 import { absoluteUrl, SITE } from "@/lib/site";
 
@@ -126,7 +126,11 @@ export function lexikonHero(images: readonly LexikonImage[]): LexikonImage | nul
 
 /** Bilder, deren URL im bereits gerenderten HTML nicht vorkommt. Leere URLs gibt es hier nicht. */
 export function lexikonImagesOutsideBody(images: readonly LexikonImage[], html: string): LexikonImage[] {
-  return images.filter((image) => image.url && !html.includes(image.url));
+  return images.filter((image) => {
+    if (!image.url) return false;
+    const proxied = viaVercel(image.url);
+    return !html.includes(image.url) && !html.includes(proxied);
+  });
 }
 
 /**
