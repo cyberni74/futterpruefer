@@ -398,6 +398,7 @@ export default function ErgaenzungsfutterMethodikPage() {
           <li>Sicherheit schwer: max. {EF_DECKEL.sicherheitSchwer} + Warnsignal</li>
         </ul>
         <p><strong className="text-good">Grün</strong> ab {RATING_THRESHOLDS.gut} (empfehlenswert) · <strong className="text-mid">Gelb</strong> {RATING_THRESHOLDS.mittel}–{RATING_THRESHOLDS.gut - 1} (mit Abstrichen) · <strong className="text-bad">Rot</strong> bis {RATING_THRESHOLDS.mittel - 1} (keine Empfehlung). Auch bei roter Ampel verlinken wir die Amazon-Produktseite; das ist keine Kaufempfehlung.</p>
+        <p>Die Umrechnung von Punkten in Noten und die Notenwörter nach deutschen Schulnoten stehen in der <Link href="/methodik#gesamtnote">Methodik für Alleinfutter</Link>. 72 Punkte ergeben Note 2,0 und damit ‚gut‘; die Ampel bleibt Grün.</p>
 
         <h2 id="faq">Häufige Fragen</h2>
         {ERGAENZUNG_FAQ.map((item) => (

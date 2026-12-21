@@ -4,14 +4,15 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import MethodikPage from "./page";
 import ManufacturerPage from "../fuer-hersteller/page";
-import { METHODOLOGY_CHANGELOG, METHODOLOGY_CHANGELOG_ABGRENZUNG, METHODOLOGY_CHANGELOG_ERGAENZUNG, RATING_LABEL, RATING_THRESHOLDS } from "@/lib/scoring";
+import { METHODOLOGY_CHANGELOG, METHODOLOGY_CHANGELOG_ABGRENZUNG, METHODOLOGY_CHANGELOG_ERGAENZUNG, METHODOLOGY_CHANGELOG_NOTENWOERTER, RATING_LABEL, RATING_THRESHOLDS } from "@/lib/scoring";
 
 describe("Methodik Transparenz", () => {
   const html = renderToStaticMarkup(<MethodikPage />);
 
   it("zeigt die neue Gewichtung, den Stand und die Changelog-Zeile", () => {
-    expect(html).toContain("Kriterien und Ampel: Stand 05.11.2026; Notenschlüssel: Stand 19.11.2026.");
-    expect(html).toContain("sie sind nicht mit Schulnoten oder den Noten anderer Tests gleichzusetzen.");
+    expect(html).toContain("Kriterien und Ampel: Stand 05.11.2026; Notenschlüssel: Stand 19.11.2026; Notenwörter: Stand 21.12.2026.");
+    expect(html).toContain("folgen den deutschen Schulnoten: 1,0–1,5 sehr gut, 1,6–2,5 gut, 2,6–3,5 befriedigend, 3,6–4,5 ausreichend, 4,6–5,5 mangelhaft, 5,6–6,0 ungenügend.");
+    expect(html).toContain(METHODOLOGY_CHANGELOG_NOTENWOERTER);
     expect(html).not.toContain("kennt man aus Schule");
     expect(html).toContain("100 Punkte = 1,0, 72 = 2,0, 60 = 3,0, 51 = 4,0, 34 = 5,0, 0 = 6,0");
     expect(html).not.toContain("Note 0,5–1,8");
@@ -106,14 +107,19 @@ describe("Methodik Transparenz", () => {
   });
 
   it("Ampel und Note Version 2: Grenzen, Notenschlüssel, Empfohlen ab 80, Obergrenzen", () => {
-    expect(html).toContain("Ampel und Note – Ampel Version 2 (seit 05.11.2026), Notenschlüssel seit 19.11.2026");
+    expect(html).toContain("Ampel und Note – Ampel Version 2 (seit 05.11.2026), Notenschlüssel seit 19.11.2026, Notenwörter seit 21.12.2026");
     expect(html).toContain('<strong class="text-good">Grün (ab 68 Punkten, Note 1,0–2,3):</strong> empfehlenswert');
     expect(html).toContain('<strong class="text-mid">Gelb (51–67 Punkte, Note 2,4–4,0):</strong> mit Abstrichen');
     expect(html).toContain("Unser Siegel ‚Empfohlen‘ vergeben wir zusätzlich erst ab 80 Punkten.");
-    expect(html).toContain("<td>72–100</td><td>1,0–2,0 sehr gut</td><td>Grün</td>");
-    expect(html).toContain("<td>33–50</td><td>4,1–5,0 ausreichend</td><td>Rot</td>");
+    expect(html).toContain("<td>85–100</td><td>1,0–1,5 sehr gut</td><td>Grün</td>");
+    expect(html).toContain("<td>68–84</td><td>1,6–2,3 gut</td><td>Grün</td>");
+    expect(html).toContain("<td>66–67</td><td>2,4–2,5 gut</td><td>Gelb</td>");
+    expect(html).toContain("<td>42–50</td><td>4,1–4,5 ausreichend</td><td>Rot</td>");
+    expect(html).toContain("<td>0–15</td><td>5,6–6,0 ungenügend</td><td>Rot</td>");
+    expect(html).not.toContain("<td>72–100</td><td>1,0–2,0 sehr gut</td><td>Grün</td>");
     expect(html).toContain("Feste Ankerpunkte: 100 Punkte = 1,0, 72 = 2,0, 60 = 3,0, 51 = 4,0, 34 = 5,0, 0 = 6,0.");
-    expect(html).toContain("‚sehr gut‘ heißt bei uns mindestens 72 von 100 Punkten, ‚gut‘ mindestens 60. Sie sind mit Noten anderer Tests nicht vergleichbar.");
+    expect(html).toContain("72 Punkte ergeben Note 2,0 und damit ‚gut‘; die Ampel bleibt Grün.");
+    expect(html).toContain("Rot immer „ausreichend“, „mangelhaft“ oder „ungenügend“.");
     expect(html).toContain("Alibi-Dosierung oder keine deklarierte Wirkstoffmenge ≤ <strong>50</strong>, Heilaussage ≤ <strong>67</strong>, Sicherheit mittel ≤ <strong>50</strong>, Sicherheit schwer ≤ <strong>33</strong>");
     expect(html).toContain("Das ist eine redaktionelle Entscheidung über die Einstufung, keine neue Prüfung der Produkte.");
     expect(html).toContain("Für Alleinfutter führen wir Obergrenzen neu ein:");

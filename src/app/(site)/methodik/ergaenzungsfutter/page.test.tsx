@@ -44,6 +44,8 @@ describe("Methodik Ergänzungsfutter", () => {
     expect(html).toContain('<strong class="text-good">Grün</strong> ab 68 (empfehlenswert)');
     expect(html).toContain('<strong class="text-mid">Gelb</strong> 51–67 (mit Abstrichen)');
     expect(html).toContain('<strong class="text-bad">Rot</strong> bis 50 (keine Empfehlung)');
+    expect(html).toContain("72 Punkte ergeben Note 2,0 und damit ‚gut‘; die Ampel bleibt Grün.");
+    expect(html).toContain('href="/methodik#gesamtnote"');
     expect(html).not.toContain("nicht empfehlenswert");
     expect(html).toContain("Das ist die Studiendosis, keine Empfehlung für Ihren Hund.");
   });
