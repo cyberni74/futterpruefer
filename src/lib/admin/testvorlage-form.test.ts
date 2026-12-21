@@ -65,6 +65,12 @@ describe("Admin-Formular der Testvorlage", () => {
     expect(r.ok).toBe(true);
     if (r.ok) expect(draftToLayoutData(r.draft)).toMatchObject(data);
   });
+  it("affiliateHinweis bleibt beim Import und Export erhalten", () => {
+    const data = { affiliateHinweis: "Produktspezifischer Affiliate-Hinweis." };
+    const r = importLayoutJson(JSON.stringify(data));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(draftToLayoutData(r.draft)).toMatchObject(data);
+  });
   it("vollständig befülltes Formular besteht die Prüfung vor dem Veröffentlichen", () => {
     const p = parseLayoutData(draftToLayoutData(beispielDraft(5)));
     expect(p.ok).toBe(true);

@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { CostCalculator } from "./CostCalculator";
 import { TestvorlageV2 } from "./TestvorlageV2";
+import { AFFILIATE_HINWEIS, affiliateHinweisText } from "./Sources";
 import { beispielDaten } from "./fixtures";
 import { faqItems, parseLayoutData, type LayoutData } from "./schema";
 import { faqPageJsonLd } from "@/lib/faq-schema";
@@ -159,6 +160,28 @@ describe("TestvorlageV2: Server-Rendering", () => {
     const rotNeutral = renderToStaticMarkup(<TestvorlageV2 data={data} totalScore={40} ampelLabel="Test" kaufNeutral />);
     expect(rotNeutral).toContain("Link ist keine Kaufempfehlung.");
     expect(rotNeutral).toContain("Aktuellen Preis bei Amazon ansehen*");
+  });
+  it("affiliateHinweis ersetzt den Standardtext an kauf-top und kauf; leer bleibt AFFILIATE_HINWEIS", () => {
+    const { data, totalScore } = ok(5);
+    const eigen = "*Produktspezifischer Affiliate-Hinweis für diesen Test.";
+    const count = (h: string, s: string) => h.split(s).length - 1;
+    expect(affiliateHinweisText(undefined)).toBe(AFFILIATE_HINWEIS);
+    expect(affiliateHinweisText("   ")).toBe(AFFILIATE_HINWEIS);
+    expect(affiliateHinweisText(`  ${eigen}  `)).toBe(eigen);
+    expect(count(html(data, totalScore), AFFILIATE_HINWEIS)).toBe(2);
+    const mit = html({ ...data, affiliateHinweis: `  ${eigen}  ` }, totalScore);
+    expect(count(mit, eigen)).toBe(2);
+    expect(mit).not.toContain(AFFILIATE_HINWEIS);
+    const oben = mit.indexOf('class="kauf kauf-top"');
+    const quellen = mit.indexOf('<section class="section" id="quellen"');
+    const unten = mit.indexOf('class="kauf"', quellen);
+    expect(mit.slice(oben, mit.indexOf("</div>", oben))).toContain(eigen);
+    expect(mit.slice(unten, mit.indexOf("</div>", unten))).toContain(eigen);
+    for (const leer of ["", "   "]) {
+      const h = html({ ...data, affiliateHinweis: leer }, totalScore);
+      expect(count(h, AFFILIATE_HINWEIS)).toBe(2);
+      expect(h).not.toContain(eigen);
+    }
   });
   it("Version-1-Test: Rot erst unter 60 (V1-Schwellen), Gelb bei 59 nicht", () => {
     const { data } = ok(5);

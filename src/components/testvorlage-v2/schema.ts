@@ -92,6 +92,8 @@ export const layoutDataSchema = z.object({
   kaufNeutral: z.boolean().optional(),
   /** Satz direkt unter dem neutralen Button. Leer: „Der Link ist keine Kaufempfehlung.“ */
   kaufHinweisZusatz: z.string().trim().max(500).optional(),
+  /** Produktspezifischer Affiliate-Hinweis an beiden Kauf-CTAs. Leer: Standardtext AFFILIATE_HINWEIS */
+  affiliateHinweis: z.string().trim().max(2000).optional(),
   bildnachweis: z.string().max(500).optional(),
   /** Unterschrift unter Produktbild 1 (z. B. „Bild: Hersteller · Werbung“). Leer: „Verpackung“ */
   bildunterschriftHaupt: z.string().trim().max(500).optional(),
