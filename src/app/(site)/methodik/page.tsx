@@ -4,6 +4,7 @@ import { trimMetaDescription } from "@/lib/seo";
 import { EF_DECKEL } from "@/lib/ergaenzung";
 import { EMPFOHLEN_AB, HARMFUL_FAIL_RATIO, METHODOLOGY_CHANGELOG, METHODOLOGY_CHANGELOG_ABGRENZUNG, METHODOLOGY_CHANGELOG_ERGAENZUNG, METHODOLOGY_CHANGELOG_NOTEN_V3, METHODOLOGY_STAND, PUBLISHED_CRITERIA, PUBLISHED_MAX_TOTAL, RATING_THRESHOLDS, type CriterionKey } from "@/lib/scoring";
 import { PageShell } from "@/components/page-shell";
+import { ConfidentialitySeal } from "@/components/confidentiality-seal";
 
 export const metadata: Metadata = {
   title: "Methodik: So bewerten wir Hunde- und Katzenfutter",
@@ -153,7 +154,13 @@ export default function MethodikPage() {
           <p className="mt-3">Bei Alleinfutter fließen Unterlagen des Herstellers, etwa Laboranalysen oder unterschriebene Erklärungen, derzeit nicht in die Note ein. Wir bewerten, was auf der Amazon-Produktseite, der Verpackung und der Herstellerseite steht. Fehlende oder widersprüchliche Angaben wirken sich im Kriterium „Deklaration & Transparenz“ aus.</p>
           <p className="mt-2">Bei Ergänzungsfuttermitteln bewerten wir Herstellerunterlagen mit bis zu 10 Punkten nach festen Stufen, beschrieben in der <Link href="/methodik/ergaenzungsfutter#transparenz">Methodik für Ergänzungsfutter</Link>.</p>
           <p className="mt-2">Ändern wir die Gewichtung für Alleinfutter, steht das mit Datum in der Änderungshistorie auf dieser Seite.</p>
+          <p className="mt-2">Vertraulich übermittelte Rezepturen und Mengenanteile veröffentlichen wir nicht. Können wir die Transparenz daran prüfen, werten wir das im Kriterium „Deklaration &amp; Transparenz“ positiv. Laboranalysen und unterschriebene Erklärungen bleiben davon unberührt und fließen bei Alleinfutter derzeit nicht in die Note ein.</p>
         </article>
+        <ConfidentialitySeal
+          heading="h4"
+          className="mt-5"
+          link={{ href: "/fuer-hersteller", label: "Für Hersteller: vertraulich einreichen" }}
+        />
       </section>
 
       <div className="prose-fp mt-12">
@@ -242,7 +249,7 @@ export default function MethodikPage() {
         <p>Bei Rezepturänderungen, neuen Erkenntnissen oder Rückrufen wird ein Test überarbeitet. Der Hinweis „Zuletzt aktualisiert“ nennt das Datum. Haben wir einen Fehler gemacht, korrigieren wir ihn sichtbar. Hinweise auf sachliche Fehler senden Sie bitte über das <Link href="/kontakt">Kontaktformular</Link>. Wir prüfen jeden Hinweis anhand der Quellen. Die Bewertung selbst ist nicht verhandelbar.</p>
 
         <h2 id="unabhaengigkeit">Finanzierung und Hersteller</h2>
-        <p>Hersteller beauftragen oder bezahlen keine Tests und haben keinen Einfluss auf die Punkte. Futterprüfer finanziert sich über Provisionen aus dem Amazon-Partnerprogramm. Die Provision hängt nicht von der Punktzahl ab. Auch bei Produkten mit Rot-Bewertung verlinken wir die Amazon-Produktseite; ein solcher Link ist keine Kaufempfehlung. Wir fragen Hersteller nicht an. Belege, die Hersteller von sich aus einsenden, lesen wir. Bei Alleinfutter fließen sie derzeit nicht in die Note ein, bei Ergänzungsfuttermitteln nach der <Link href="/methodik/ergaenzungsfutter#transparenz">Ergänzungsfutter-Methodik</Link>.</p>
+        <p>Hersteller beauftragen oder bezahlen keine Tests und haben keinen Einfluss auf die Punkte. Futterprüfer finanziert sich über Provisionen aus dem Amazon-Partnerprogramm. Die Provision hängt nicht von der Punktzahl ab. Auch bei Produkten mit Rot-Bewertung verlinken wir die Amazon-Produktseite; ein solcher Link ist keine Kaufempfehlung. Wir fragen Hersteller nicht an. Belege, die Hersteller von sich aus einsenden, lesen wir. Laboranalysen und unterschriebene Erklärungen fließen bei Alleinfutter derzeit nicht in die Note ein. Vertraulich übermittelte Rezepturen und Mengenanteile veröffentlichen wir nicht; geprüfte Transparenz daraus werten wir im Kriterium „Deklaration &amp; Transparenz“ positiv. Bei Ergänzungsfuttermitteln gelten die Stufen der <Link href="/methodik/ergaenzungsfutter#transparenz">Ergänzungsfutter-Methodik</Link>.</p>
         <p>Begriffe aus den Tests erklären wir im <Link href="/lexikon">Futter-Lexikon</Link> und im <Link href="/glossar">Glossar</Link>. Antworten auf häufige Fragen finden Sie in der <Link href="/faq">FAQ</Link>. Hier geht es direkt zu den <Link href="/tests">Tests</Link>.</p>
       </div>
     </PageShell>

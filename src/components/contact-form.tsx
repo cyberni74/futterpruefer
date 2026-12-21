@@ -3,6 +3,7 @@ import Script from "next/script";
 import { useActionState, useState } from "react";
 import { submitContact } from "@/lib/contact/actions";
 import type { ContactState } from "@/lib/contact/schema";
+import { ConfidentialitySeal } from "@/components/confidentiality-seal";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -30,6 +31,13 @@ export function ContactForm({ defaultKind }: { defaultKind: "allgemein" | "herst
           ))}
         </div>
       </fieldset>
+      {kind === "hersteller" && (
+        <ConfidentialitySeal
+          heading="h2"
+          loading="eager"
+          link={{ href: "/methodik#transparenz", label: "So werten wir Transparenz in der Methodik" }}
+        />
+      )}
       <div className="hidden" aria-hidden>
         <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>

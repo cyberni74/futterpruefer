@@ -92,6 +92,19 @@ describe("Methodik Transparenz", () => {
     expect(manufacturer).toContain("Sie können zusätzlich prüfbare Unterlagen einreichen (z. B. unterschriebene Herstellererklärungen oder Laboranalysen des Endprodukts). Bei Ergänzungsfuttermitteln bewerten wir sie im Kriterium „Herstellerunterlagen“ nach festen Stufen, bei Alleinfutter fließen sie derzeit nicht in die Note ein. Eine Einreichung kauft auch hier keine Note.");
   });
 
+  it("zeigt das Siegel und die Zusage zu vertraulichen Rezepturen", () => {
+    expect(html).toContain("siegel-betriebsgeheimnisse.webp");
+    expect(html).toContain("Betriebsgeheimnisse bleiben geschützt");
+    expect(html).toContain("Hersteller können der Redaktion detaillierte Rezepturen, genaue Mengenanteile oder vertrauliche Produktunterlagen direkt übermitteln.");
+    expect(html).toContain("Betriebsgeheimnisse und vertrauliche Rezepturdetails veröffentlichen wir nicht.");
+    expect(html).toContain("Geprüfte Transparenz, die uns vertraulich vorliegt, werten wir im Kriterium „Deklaration &amp; Transparenz“ positiv.");
+    expect(html).toContain("Vertraulich übermittelte Rezepturen und Mengenanteile veröffentlichen wir nicht.");
+    const manufacturer = renderToStaticMarkup(<ManufacturerPage />);
+    expect(manufacturer).toContain("siegel-betriebsgeheimnisse.webp");
+    expect(manufacturer).toContain("Betriebsgeheimnisse bleiben geschützt");
+    expect(manufacturer).toContain('href="/methodik#transparenz"');
+  });
+
   it("Ampel und Note Version 2: Grenzen, Notenschlüssel, Empfohlen ab 80, Obergrenzen", () => {
     expect(html).toContain("Ampel und Note – Ampel Version 2 (seit 05.11.2026), Notenschlüssel seit 19.11.2026");
     expect(html).toContain('<strong class="text-good">Grün (ab 68 Punkten, Note 1,0–2,3):</strong> empfehlenswert');
