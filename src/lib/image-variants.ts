@@ -1,6 +1,6 @@
 import manifest from "@/data/image-variants.json";
 import ready from "@/data/image-variants-ready.json";
-import { amazonSizedUrl, BILDER_BUCKET, isAmazonHotlink, SUPABASE_IMAGE_HOST, viaVercel } from "./image-hosts";
+import { amazonSizedUrl, BILDER_BUCKET, isAmazonHotlink, SUPABASE_IMAGE_HOST, VERCEL_BLOB_IMAGE_HOST, viaVercel } from "./image-hosts";
 
 /** Breiten der vorab erzeugten Varianten (Supabase-Bucket „bilder“). Die Originaldatei ist die größte Stufe. */
 export const VARIANT_WIDTHS = [400, 800] as const;
@@ -58,10 +58,17 @@ function responsiveImageRoh(src: string): ResponsiveImage {
   }
   try {
     const url = new URL(src);
-    if (ready.supabase && url.protocol === "https:" && url.hostname === SUPABASE_IMAGE_HOST && url.pathname.startsWith(BUCKET_PREFIX)) {
-      const name = url.pathname.slice(BUCKET_PREFIX.length);
+    const blobPrefix = "/bilder/";
+    const name = url.hostname === SUPABASE_IMAGE_HOST && url.pathname.startsWith(BUCKET_PREFIX)
+      ? url.pathname.slice(BUCKET_PREFIX.length)
+      : url.hostname === VERCEL_BLOB_IMAGE_HOST && url.pathname.startsWith(blobPrefix)
+        ? url.pathname.slice(blobPrefix.length)
+        : "";
+    if (ready.supabase && url.protocol === "https:" && name) {
       if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/.test(name) && !isVariantName(name)) {
-        const at = (n: string) => `https://${SUPABASE_IMAGE_HOST}${BUCKET_PREFIX}${n}`;
+        const at = (n: string) => url.hostname === VERCEL_BLOB_IMAGE_HOST
+          ? `https://${VERCEL_BLOB_IMAGE_HOST}${blobPrefix}${n}`
+          : `https://${SUPABASE_IMAGE_HOST}${BUCKET_PREFIX}${n}`;
         const steps = [...VARIANT_WIDTHS.map((w) => `${at(variantName(name, w))} ${w}w`), `${src} ${ORIGINAL_WIDTH}w`];
         return { src, srcSet: steps.join(", ") };
       }

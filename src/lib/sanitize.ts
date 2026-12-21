@@ -1,5 +1,6 @@
 import sanitizeHtml from "sanitize-html";
 import { mapStoredAuthorByline } from "./authors";
+import { viaVercel } from "./image-hosts";
 import { intrinsicSize } from "./image-variants";
 import { labelTableCells } from "./table-labels";
 
@@ -184,11 +185,13 @@ const OPTIONS: sanitizeHtml.IOptions = {
       return { tagName, attribs: { ...attribs, target: "_blank", rel } };
     },
     img: (tagName, attribs) => {
+      const src = attribs.src ? viaVercel(attribs.src) : attribs.src;
       const known = !attribs.width || !attribs.height ? intrinsicSize(attribs.src) : null;
       return {
         tagName,
         attribs: {
           ...attribs,
+          ...(src ? { src } : {}),
           ...(known && !attribs.width ? { width: String(known.width) } : {}),
           ...(known && !attribs.height ? { height: String(known.height) } : {}),
           loading: "lazy",

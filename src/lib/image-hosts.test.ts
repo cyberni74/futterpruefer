@@ -9,6 +9,7 @@ describe("isAllowedImageUrl", () => {
     expect(isAllowedImageUrl("")).toBe(true);
     expect(isAllowedImageUrl("/uploads/x.webp")).toBe(true);
     expect(isAllowedImageUrl("/demo/pack.webp")).toBe(true);
+    expect(isAllowedImageUrl("/bilder/rinti-abc123.webp")).toBe(true);
     expect(isAllowedImageUrl(BLOB)).toBe(true);
     expect(isAllowedImageUrl(SUPABASE)).toBe(true);
   });
@@ -24,6 +25,8 @@ describe("isAllowedImageUrl", () => {
     expect(isAllowedImageUrl("https://user:pw@xwpsp3svpsdhnsdw.public.blob.vercel-storage.com/a.webp")).toBe(false);
     expect(isAllowedImageUrl("https://m.media-amazon.com/other/a.jpg")).toBe(false);
     expect(isAllowedImageUrl("https://evil.m.media-amazon.com.example/images/I/a.jpg")).toBe(false);
+    expect(isAllowedImageUrl("/bilder/../geheim.webp")).toBe(false);
+    expect(isAllowedImageUrl("/bilder/a.exe")).toBe(false);
   });
 
   it("erlaubt Amazon-Galerie-Hotlinks nur unter /images/I/", () => {

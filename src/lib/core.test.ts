@@ -67,6 +67,8 @@ describe("sanitize", () => {
     const out = sanitize('<p onclick="x()">Hi<script>alert(1)</script></p><img src="javascript:alert(1)">');
     expect(out).not.toMatch(/script|onclick|javascript/);
     expect(out).toContain("<p>Hi</p>");
+    expect(sanitize('<img src="https://cotopvhmsqztjtdsdnoc.supabase.co/storage/v1/object/public/bilder/was-sind-tierische-nebenerzeugnisse.webp" alt="x">')).toContain('src="/bilder/was-sind-tierische-nebenerzeugnisse.webp"');
+    expect(sanitize('<img src="https://xwpsp3svpsdhnsdw.public.blob.vercel-storage.com/bilder/was-sind-tierische-nebenerzeugnisse.webp" alt="x">')).toContain('src="/bilder/was-sind-tierische-nebenerzeugnisse.webp"');
   });
   it("externe Links bekommen rel/target", () => {
     expect(sanitize('<a href="https://x.de">x</a>')).toContain('rel="noopener noreferrer nofollow"');
