@@ -151,3 +151,13 @@ describe("Bildunterschriften (bildunterschriftHaupt, bildunterschriftInhalt)", (
     expect(parseLayoutData({ bildunterschriftInhalt: "a".repeat(501) }).ok).toBe(false);
   });
 });
+
+describe("affiliateHinweis", () => {
+  it("ist optional, wird getrimmt und auf 2000 Zeichen begrenzt", () => {
+    expect(parseLayoutData({}).ok).toBe(true);
+    const ok = parseLayoutData({ affiliateHinweis: "  Produktspezifischer Hinweis.  " });
+    expect(ok.ok && ok.data.affiliateHinweis).toBe("Produktspezifischer Hinweis.");
+    expect(parseLayoutData({ affiliateHinweis: "a".repeat(2000) }).ok).toBe(true);
+    expect(parseLayoutData({ affiliateHinweis: "a".repeat(2001) }).ok).toBe(false);
+  });
+});
