@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { trimMetaDescription } from "@/lib/seo";
 import { EF_DECKEL } from "@/lib/ergaenzung";
-import { EMPFOHLEN_AB, HARMFUL_FAIL_RATIO, METHODOLOGY_CHANGELOG, METHODOLOGY_CHANGELOG_ABGRENZUNG, METHODOLOGY_CHANGELOG_ERGAENZUNG, METHODOLOGY_CHANGELOG_NOTEN_V3, METHODOLOGY_STAND, PUBLISHED_CRITERIA, PUBLISHED_MAX_TOTAL, RATING_THRESHOLDS, type CriterionKey } from "@/lib/scoring";
+import { EMPFOHLEN_AB, HARMFUL_FAIL_RATIO, METHODOLOGY_CHANGELOG, METHODOLOGY_CHANGELOG_ABGRENZUNG, METHODOLOGY_CHANGELOG_ERGAENZUNG, METHODOLOGY_CHANGELOG_NOTEN_V3, METHODOLOGY_CHANGELOG_NOTENWOERTER, METHODOLOGY_STAND, NOTENWOERTER_STAND, notenTabelle, PUBLISHED_CRITERIA, PUBLISHED_MAX_TOTAL, RATING_THRESHOLDS, type CriterionKey } from "@/lib/scoring";
 import { PageShell } from "@/components/page-shell";
 import { ConfidentialitySeal } from "@/components/confidentiality-seal";
 
@@ -60,15 +60,8 @@ const DETAIL: Record<CriterionKey, { fragen: string; punkte: string; abzug: stri
   },
 };
 
-/** Tabelle Punkte → Note → Ampel (Notenschlüssel V3, 100 = 1,0). */
-const NOTEN_TABELLE = [
-  { punkte: "72–100", note: "1,0–2,0 sehr gut", ampel: "Grün" },
-  { punkte: "68–71", note: "2,1–2,3 gut", ampel: "Grün" },
-  { punkte: "60–67", note: "2,4–3,0 gut", ampel: "Gelb" },
-  { punkte: "51–59", note: "3,1–4,0 befriedigend", ampel: "Gelb" },
-  { punkte: "33–50", note: "4,1–5,0 ausreichend", ampel: "Rot" },
-  { punkte: "0–32", note: "5,1–6,0 mangelhaft", ampel: "Rot" },
-];
+/** Tabelle Punkte → Note → Ampel (Notenschlüssel V3, Notenwörter nach deutschen Schulnoten). */
+const NOTEN_TABELLE = notenTabelle();
 
 const SOURCES = [
   "Das Etikett und die Angaben des Herstellers (Zusammensetzung, analytische Bestandteile, Zusatzstoffe, Fütterungsempfehlung)",
@@ -80,7 +73,7 @@ const SOURCES = [
 
 export default function MethodikPage() {
   return (
-    <PageShell crumb="Methodik" path="/methodik" title="Unsere Methodik" intro={`Jedes Alleinfutter durchläuft dieselbe Prüfung mit sechs Kriterien und maximal ${PUBLISHED_MAX_TOTAL} Punkten. Kriterien und Ampel: Stand ${METHODOLOGY_STAND}; Notenschlüssel: Stand 19.11.2026. Hier steht, was wir prüfen, woher die Informationen stammen und wo die Grenzen eines Tests liegen.`}>
+    <PageShell crumb="Methodik" path="/methodik" title="Unsere Methodik" intro={`Jedes Alleinfutter durchläuft dieselbe Prüfung mit sechs Kriterien und maximal ${PUBLISHED_MAX_TOTAL} Punkten. Kriterien und Ampel: Stand ${METHODOLOGY_STAND}; Notenschlüssel: Stand 19.11.2026; Notenwörter: Stand ${NOTENWOERTER_STAND}. Hier steht, was wir prüfen, woher die Informationen stammen und wo die Grenzen eines Tests liegen.`}>
       <nav aria-label="Inhalt dieser Seite" className="rounded-2xl border border-border bg-surface p-5 shadow-card">
         <p className="text-sm font-bold uppercase tracking-wide text-muted">Auf dieser Seite</p>
         <ol className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
@@ -118,7 +111,8 @@ export default function MethodikPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-sm text-muted">{METHODOLOGY_CHANGELOG_NOTEN_V3}</p>
+        <p className="mt-3 text-sm text-muted">{METHODOLOGY_CHANGELOG_NOTENWOERTER}</p>
+        <p className="mt-2 text-sm text-muted">{METHODOLOGY_CHANGELOG_NOTEN_V3}</p>
         {METHODOLOGY_CHANGELOG.slice(0, -1).map((entry) => (
           <p key={entry} className="mt-2 text-sm text-muted">{entry}</p>
         ))}
@@ -166,7 +160,7 @@ export default function MethodikPage() {
       <div className="prose-fp mt-12">
         <h2 id="gesamtnote">Gesamtnote, Ampel und Warnsignal</h2>
         <p>Die Punkte der sechs Kriterien werden zur Gesamtnote von maximal {PUBLISHED_MAX_TOTAL} Punkten addiert.</p>
-        <h3 id="ampel-version-2">Ampel und Note – Ampel Version 2 (seit 05.11.2026), Notenschlüssel seit 19.11.2026</h3>
+        <h3 id="ampel-version-2">Ampel und Note – Ampel Version 2 (seit 05.11.2026), Notenschlüssel seit 19.11.2026, Notenwörter seit {NOTENWOERTER_STAND}</h3>
         <p>Jedes Produkt erhält bis zu 100 Punkte. Daraus ergeben sich Ampel und Note:</p>
         <ul>
           <li><strong className="text-good">Grün (ab {RATING_THRESHOLDS.gut} Punkten, Note 1,0–2,3):</strong> empfehlenswert</li>
@@ -180,9 +174,9 @@ export default function MethodikPage() {
             {NOTEN_TABELLE.map((z) => (<tr key={z.punkte}><td>{z.punkte}</td><td>{z.note}</td><td>{z.ampel}</td></tr>))}
           </tbody>
         </table>
-        <p>Wir rechnen unsere Punkte in Zehntelschritten in Noten von 1,0 bis 6,0 um, damit sichtbar bleibt, ob ein Futter am oberen oder unteren Rand einer Stufe liegt. Die fünf Notenwörter von ‚sehr gut‘ bis ‚mangelhaft‘ gelten nach unserer eigenen Tabelle oben; sie sind nicht mit Schulnoten oder den Noten anderer Tests gleichzusetzen.</p>
-        <p>Feste Ankerpunkte: 100 Punkte = 1,0, 72 = 2,0, 60 = 3,0, 51 = 4,0, 34 = 5,0, 0 = 6,0. Dazwischen rechnen wir linear und runden kaufmännisch auf eine Nachkommastelle. Jede Ampelgrenze fällt auf eine Notengrenze: Grün ist immer mindestens „gut“, Rot immer „ausreichend“ oder „mangelhaft“. Die Gelb-Klemme für die Anzeige lautet 2,4–4,0; Grün 1,0–2,3; Rot 4,1–6,0.</p>
-        <p>Unsere Noten beziehen sich nur auf unsere 100-Punkte-Skala: ‚sehr gut‘ heißt bei uns mindestens 72 von 100 Punkten, ‚gut‘ mindestens 60. Sie sind mit Noten anderer Tests nicht vergleichbar.</p>
+        <p>Wir rechnen unsere Punkte in Zehntelschritten in Noten von 1,0 bis 6,0 um, damit sichtbar bleibt, ob ein Futter am oberen oder unteren Rand einer Stufe liegt. Die sechs Notenwörter von ‚sehr gut‘ bis ‚ungenügend‘ folgen den deutschen Schulnoten: 1,0–1,5 sehr gut, 1,6–2,5 gut, 2,6–3,5 befriedigend, 3,6–4,5 ausreichend, 4,6–5,5 mangelhaft, 5,6–6,0 ungenügend.</p>
+        <p>Feste Ankerpunkte: 100 Punkte = 1,0, 72 = 2,0, 60 = 3,0, 51 = 4,0, 34 = 5,0, 0 = 6,0. Dazwischen rechnen wir linear und runden kaufmännisch auf eine Nachkommastelle. Jede Ampelgrenze fällt auf eine Notengrenze: Grün ist immer mindestens „gut“, Rot immer „ausreichend“, „mangelhaft“ oder „ungenügend“. Die Gelb-Klemme für die Anzeige lautet 2,4–4,0; Grün 1,0–2,3; Rot 4,1–6,0.</p>
+        <p>Unsere Notenwörter folgen den deutschen Schulnoten und unserer 100-Punkte-Skala: ‚sehr gut‘ heißt Note 1,0–1,5 (85–100 Punkte), ‚gut‘ heißt Note 1,6–2,5. 72 Punkte ergeben Note 2,0 und damit ‚gut‘; die Ampel bleibt Grün. Sie sind mit den Noten anderer Futtertests nicht vergleichbar.</p>
         <p><strong>Obergrenzen:</strong></p>
         <ul>
           <li>Schadstoffe & Bedenkliches unter 10 von 20 Punkten: höchstens <strong>50</strong> Punkte (ausreichend).</li>

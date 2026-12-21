@@ -23,6 +23,13 @@ export const METHODOLOGY_STAND = "05.11.2026";
 export const METHODOLOGY_CHANGELOG_NOTEN_V3 =
   "19.11.2026 – Notenschlüssel: Wir rechnen Punkte jetzt so in Noten um, dass 100 Punkte der Note 1,0 und 0 Punkte der Note 6,0 entsprechen (bisher 0,5 und 5,5). Jede Note ist dadurch um 0,5 höher als nach dem bisherigen Schlüssel, die Umrechnung ist also strenger. Punktzahlen, Ampelfarben, Notenwörter und das Siegel ‚Empfohlen‘ ab 80 Punkten bleiben unverändert; kein Produkt wurde neu geprüft, und keines hat sich verschlechtert. Beispiel: 76 Punkte waren bisher Note 1,4 und sind jetzt Note 1,9 · sehr gut. Tests, die seit dem 13.11.2026 erschienen sind, zeigten ihre Note bereits nach diesem Schlüssel.";
 
+/** Stand der Notenwörter nach deutschen Schulnoten. */
+export const NOTENWOERTER_STAND = "21.12.2026";
+
+/** Changelog: Notenwörter folgen den deutschen Schulnoten; Punkte, Note und Ampel unverändert. */
+export const METHODOLOGY_CHANGELOG_NOTENWOERTER =
+  "21.12.2026 – Notenwörter: Die Wörter zu den Noten folgen jetzt den deutschen Schulnoten: 1,0–1,5 sehr gut, 1,6–2,5 gut, 2,6–3,5 befriedigend, 3,6–4,5 ausreichend, 4,6–5,5 mangelhaft, 5,6–6,0 ungenügend. Bisher galt 1,0–2,0 als ‚sehr gut‘. Punktzahlen, die Umrechnung in Noten, die Ampelfarben und das Siegel ‚Empfohlen‘ ab 80 Punkten bleiben unverändert; kein Produkt wurde neu geprüft. Beispiel: 72 Punkte bleiben Note 2,0 und Ampel Grün, das Wort lautet jetzt ‚gut‘. 76 Punkte bleiben Note 1,9 und Ampel Grün, das Wort lautet jetzt ‚gut‘ statt ‚sehr gut‘.";
+
 export const METHODOLOGY_CHANGELOG_ERGAENZUNG =
   "27.10.2026 – Ergänzung: Ergänzungsfutter, die ein Futter im Alltagssinn sind und keinen benannten Wirkstoff haben, etwa Nassfutter-Filets und Snacks, bewerten wir nach den sechs Kriterien dieser Seite. So bleiben sie mit unseren bisherigen Tests solcher Produkte vergleichbar. Die fünf Kriterien der Ergänzungsfutter-Methodik gelten für funktionelle Ergänzungsfutter mit Wirkstoff oder Wirkversprechen, etwa Tropfen, Pulver, Öle und Tabletten. Durch diese Festlegung hat sich keine Punktzahl geändert. Ältere Tests funktioneller Produkte mit sechs Teilnoten bleiben nach den sechs Kriterien bewertet.";
 
@@ -128,7 +135,7 @@ export function ratingFor(total: number | null | undefined, methodikVersion?: st
  */
 export const showsEmpfohlen = (total: number | null | undefined, methodikVersion?: string | null) => !isMethodikV1(methodikVersion) && (total ?? 0) >= EMPFOHLEN_AB;
 
-/** Notenschlüssel V3 (ab 13.11.2026 intern, öffentlich mit /methodik): feste Ankerpunkte, dazwischen linear, kaufmännisch auf eine Nachkommastelle. Gegenüber Version 2 alle Noten um 0,5 verschoben (100 = 1,0, 0 = 6,0); Punkte, Ampel und Notenwörter bleiben. Rechnung für /methodik; die angezeigte Note einer Testseite steht im Datenbank-Patch. */
+/** Notenschlüssel V3 (ab 13.11.2026 intern, öffentlich mit /methodik): feste Ankerpunkte, dazwischen linear, kaufmännisch auf eine Nachkommastelle. Gegenüber Version 2 alle Noten um 0,5 verschoben (100 = 1,0, 0 = 6,0); Punkte und Ampel bleiben. Die Notenwörter folgen seit 21.12.2026 den deutschen Schulnoten. Rechnung für /methodik; die angezeigte Note einer Testseite steht im Datenbank-Patch. */
 export const NOTEN_ANKER: ReadonlyArray<{ punkte: number; note: number }> = [
   { punkte: 100, note: 1.0 }, { punkte: 72, note: 2.0 }, { punkte: 60, note: 3.0 }, { punkte: 51, note: 4.0 }, { punkte: 34, note: 5.0 }, { punkte: 0, note: 6.0 },
 ];
@@ -152,12 +159,57 @@ export function noteFuerPunkte(punkte: number): number {
   return n;
 }
 
+/** Notenwort nach deutschen Schulnoten. Die Skala reicht von 1,0 bis 6,0. */
 export function notenwort(note: number): string {
-  if (note <= 2.0) return "sehr gut";
-  if (note <= 3.0) return "gut";
-  if (note <= 4.0) return "befriedigend";
-  if (note <= 5.0) return "ausreichend";
-  return "mangelhaft";
+  if (note <= 1.5) return "sehr gut";
+  if (note <= 2.5) return "gut";
+  if (note <= 3.5) return "befriedigend";
+  if (note <= 4.5) return "ausreichend";
+  if (note <= 5.5) return "mangelhaft";
+  return "ungenügend";
+}
+
+export function notenwortFuerPunkte(punkte: number): string {
+  return notenwort(noteFuerPunkte(punkte));
+}
+
+const AMPEL_TABELLE = { gut: "Grün", mittel: "Gelb", schlecht: "Rot" } as const;
+
+function noteDe(note: number): string {
+  return note.toFixed(1).replace(".", ",");
+}
+
+export type NotenTabellenZeile = { punkte: string; note: string; ampel: string };
+
+/**
+ * Veröffentlichte Tabelle Punkte → Note → Ampel.
+ * Zeilen fassen aufeinanderfolgende Punkte mit gleichem Notenwort und gleicher Ampel zusammen.
+ */
+export function notenTabelle(): NotenTabellenZeile[] {
+  const zeilen: NotenTabellenZeile[] = [];
+  let start = 100;
+  let wort = notenwortFuerPunkte(100);
+  let ampel: string = AMPEL_TABELLE[ratingFor(100)];
+  for (let p = 99; p >= -1; p--) {
+    const ende = p < 0;
+    const nextWort = ende ? null : notenwortFuerPunkte(p);
+    const nextAmpel = ende ? null : AMPEL_TABELLE[ratingFor(p)];
+    if (ende || nextWort !== wort || nextAmpel !== ampel) {
+      const von = p + 1;
+      const bis = start;
+      const noteOben = noteFuerPunkte(bis);
+      const noteUnten = noteFuerPunkte(von);
+      const punkte = von === bis ? `${bis}` : `${von}–${bis}`;
+      const noteSpanne = noteOben === noteUnten ? noteDe(noteOben) : `${noteDe(noteOben)}–${noteDe(noteUnten)}`;
+      zeilen.push({ punkte, note: `${noteSpanne} ${wort}`, ampel });
+      if (!ende) {
+        start = p;
+        wort = nextWort!;
+        ampel = nextAmpel!;
+      }
+    }
+  }
+  return zeilen;
 }
 
 export const RATING_LABEL: Record<Rating, string> = {
