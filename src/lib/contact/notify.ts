@@ -1,5 +1,5 @@
 /** Standard-Empfänger aller Formulare (Kontakt, Herstelleranfrage, Testwunsch); per CONTACT_TO_EMAIL überschreibbar. */
-const DEFAULT_TO = "bernhardehmer@gmail.com";
+const DEFAULT_TO = "futterpruefer@gmail.com";
 /** Ohne eigene verifizierte Domain bei Resend darf nur von dieser Adresse an die E-Mail des Resend-Kontoinhabers gesendet werden. */
 const DEFAULT_FROM = "Futterprüfer <onboarding@resend.dev>";
 
