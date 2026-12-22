@@ -1,4 +1,5 @@
 import { ohneMethodikV1 } from "./methodik-rank";
+import { themedNeighborIds } from "./related-themed";
 import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
@@ -169,21 +170,33 @@ export async function getTickerEntries(): Promise<TickerEntry[]> {
 }
 
 /**
- * Verwandte Tests: Nachbarn in der Punkte-Rangliste der Kategorie (ringförmig), nicht immer die Top 3.
- * So verweist jeder Test auf Produkte mit ähnlicher Punktzahl, und jeder Test bekommt Links von
- * anderen Testseiten (keine Seite hängt nur an der Kategorieübersicht).
+ * Verwandte Tests, thematisch passend:
+ * 1. von Hand gewählte Tests (Slugs aus layoutData.aehnlicheTests) in dieser Reihenfolge,
+ * 2. dann die Tests derselben Kategorie mit den meisten gemeinsamen Stichwörtern (keywords, keyword, Titelwörter),
+ * 3. fehlt jede Überschneidung, die Nachbarn in der Punkte-Rangliste (ringförmig, damit jeder Test Links bekommt).
  */
-export async function getRelatedReviews(categoryId: string, excludeId: string, take = 3) {
+export async function getRelatedReviews(categoryId: string, excludeId: string, take = 3, opts: { slugs?: readonly string[] } = {}) {
+  const handSlugs = [...new Set(opts.slugs ?? [])].slice(0, take);
+  const hand = handSlugs.length
+    ? await prisma.review.findMany({ where: { slug: { in: handSlugs }, id: { not: excludeId }, ...publishedWhere(), ...ohneMethodikV1() }, select: reviewCardSelect })
+    : [];
+  const handSorted = handSlugs.flatMap((s) => hand.find((x) => x.slug === s) ?? []);
+  const rest = take - handSorted.length;
+  if (rest <= 0) return handSorted.slice(0, take);
+
   const ranking = await prisma.review.findMany({
     where: { ...publishedWhere(), ...ohneMethodikV1(), categoryId },
     orderBy: [{ totalScore: "desc" }, { id: "asc" }],
-    select: { id: true },
+    select: { id: true, title: true, keyword: true, keywords: true },
   });
-  const ids = relatedNeighborIds(ranking.map((r) => r.id), excludeId, take);
-  if (!ids.length) return [];
+  const taken = new Set([excludeId, ...handSorted.map((x) => x.id)]);
+  const self = ranking.find((r) => r.id === excludeId);
+  const themed = self ? themedNeighborIds(self, ranking.filter((r) => !taken.has(r.id)), rest) : [];
+  const ids = themed.length >= rest ? themed : [...themed, ...relatedNeighborIds(ranking.map((r) => r.id).filter((id) => !themed.includes(id) && (id === excludeId || !handSorted.some((h) => h.id === id))), excludeId, rest - themed.length)];
+  if (!ids.length) return handSorted;
   const rows = await prisma.review.findMany({ where: { id: { in: ids } }, select: reviewCardSelect });
   const byId = new Map(rows.map((r) => [r.id, r]));
-  return ids.flatMap((id) => byId.get(id) ?? []);
+  return [...handSorted, ...ids.flatMap((id) => byId.get(id) ?? [])];
 }
 
 /** Ring-Nachbarn: einer davor, dann die folgenden. Ergebnis nach Punkten absteigend wie die Rangliste. */

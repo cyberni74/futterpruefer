@@ -1,7 +1,8 @@
+import { galerieAltTexte } from "@/lib/galerie-alt";
 import Link from "next/link";
 import { Award, CalendarCheck, Clock, PawPrint, RefreshCw, Scale, UserRound, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/db";
-import { getRelatedReviews, publishedWhere, reviewCardSelect, type ReviewCardData } from "@/lib/queries";
+import { getRelatedReviews } from "@/lib/queries";
 import { getLinkTerms, getPostsForReview } from "@/lib/content";
 import { linkify } from "@/lib/linkify";
 import { sanitize } from "@/lib/sanitize";
@@ -51,6 +52,7 @@ export async function ReviewV2Article({ r, data, draftPreview }: { r: Review; da
   const testedAt = r.testedAt ?? r.publishedAt;
   const images = [r.imageUrl, r.contentImageUrl, ...(r.gallery ?? [])].filter((x): x is string => Boolean(x));
   const gallery = (r.gallery ?? []).filter(Boolean);
+  const galerieAlt = galerieAltTexte(data, name, gallery.length);
   const inhaltCaption = contentImageCaption(r.contentImageAlt);
   // Nur mit ASIN und Ampel Grün/Gelb: Produktbilder sind Partnerlinks und tragen das Label „Werbung“. Bei Rot kein Affiliate-Tag.
   const medienKaufUrl = isRotScore(r.totalScore, r.methodikVersion) ? null : (data.asin ? kaufLink({ asin: data.asin }) : null);
@@ -58,13 +60,10 @@ export async function ReviewV2Article({ r, data, draftPreview }: { r: Review; da
   const description = trimMetaDescription(r.metaDescription?.trim() || data.hero?.gesamturteil?.trim() || `${r.title} im Fachtest: ${formatScore(r.totalScore)}/100 Punkte.`);
   const minutes = readingMinutes(JSON.stringify(data), r.verdict);
 
-  const [related, posts, pom, handPicked, linkTerms] = await Promise.all([
-    getRelatedReviews(r.categoryId, r.id, 3),
+  const [related, posts, pom, linkTerms] = await Promise.all([
+    getRelatedReviews(r.categoryId, r.id, Math.min(6, Math.max(3, data.aehnlicheTests?.length ?? 0)), { slugs: data.aehnlicheTests }),
     getPostsForReview(r, 2),
     prisma.productOfMonth.findFirst({ where: { reviewId: r.id }, orderBy: [{ year: "desc" }, { month: "desc" }] }),
-    data.aehnlicheTests?.length
-      ? prisma.review.findMany({ where: { slug: { in: data.aehnlicheTests }, id: { not: r.id }, ...publishedWhere() }, select: reviewCardSelect, take: 6 })
-      : Promise.resolve([] as ReviewCardData[]),
     getLinkTerms(),
   ]);
   const lexTerms = linkTerms.filter((term) => term.href.startsWith("/lexikon/"));
@@ -75,7 +74,7 @@ export async function ReviewV2Article({ r, data, draftPreview }: { r: Review; da
     kapitel: data.kapitel?.map((kapitel) => (kapitel.html ? { ...kapitel, html: linkHtml(kapitel.html) } : kapitel)),
     fazit: data.fazit ? { ...data.fazit, html: linkHtml(data.fazit.html) } : data.fazit,
   };
-  const similar = handPicked.length ? data.aehnlicheTests!.map((s) => handPicked.find((x) => x.slug === s)).filter((x): x is ReviewCardData => Boolean(x)) : related;
+  const similar = related;
   const moisture = null;
   const comparison = comparisonForReview({ title: r.title, productName: r.productName, keyword: r.keyword, categorySlug: r.category.slug, moisture });
   const faqLd = faqPageJsonLd(faqItems(data));
@@ -165,7 +164,7 @@ export async function ReviewV2Article({ r, data, draftPreview }: { r: Review; da
                   <ul className="mt-3 flex gap-3 overflow-x-auto pb-1" aria-label="Weitere Produktbilder">
                     {gallery.map((src, i) => (
                       <li key={src} className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-bg-soft">
-                        <FpImage src={src} alt={`${name} – weiteres Bild ${i + 1}`} sizes="96px" frame="1/1" />
+                        <FpImage src={src} alt={galerieAlt[i]} sizes="96px" frame="1/1" />
                       </li>
                     ))}
                   </ul>
@@ -200,7 +199,7 @@ export async function ReviewV2Article({ r, data, draftPreview }: { r: Review; da
               <Scale className="size-4" aria-hidden /> Direkt vergleichen
             </Link>
           </div>
-          <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">{similar.map((x) => <li key={x.id}><ReviewCard review={x} eager /></li>)}</ul>
+          <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">{similar.map((x) => <li key={x.id}><ReviewCard review={x} /></li>)}</ul>
           <Link href={`/${r.category.slug}`} className="mt-6 inline-flex min-h-11 items-center gap-1 font-bold text-brand hover:underline">
             Alle Tests: {r.category.name} <ArrowRight className="size-4" aria-hidden />
           </Link>

@@ -2,6 +2,7 @@ import sanitizeHtml from "sanitize-html";
 import { mapStoredAuthorByline } from "./authors";
 import { viaVercel } from "./image-hosts";
 import { intrinsicSize } from "./image-variants";
+import { bucketBildMasse, inlineAmazon } from "./bild-masse";
 import { labelTableCells } from "./table-labels";
 
 const REL_ORDER = ["noopener", "noreferrer", "nofollow", "sponsored", "ugc"] as const;
@@ -160,7 +161,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedAttributes: {
     // class liegt zusätzlich auf "*": .cta-box und Button-Klassen bleiben, style nicht.
     a: ["href", "title", "target", "rel", "class"],
-    img: ["src", "alt", "width", "height", "loading"],
+    img: ["src", "alt", "width", "height", "loading", "srcset", "sizes"],
     th: ["colspan", "rowspan", "scope"],
     td: ["colspan", "rowspan", "data-label"],
     "*": ["class", "id"],
@@ -185,15 +186,20 @@ const OPTIONS: sanitizeHtml.IOptions = {
       return { tagName, attribs: { ...attribs, target: "_blank", rel } };
     },
     img: (tagName, attribs) => {
-      const src = attribs.src ? viaVercel(attribs.src) : attribs.src;
-      const known = !attribs.width || !attribs.height ? intrinsicSize(attribs.src) : null;
+      // Eigene srcset/sizes aus dem Text werden verworfen; nur die hier berechneten gelten.
+      const { srcset: _srcset, sizes: _sizes, ...rest } = attribs;
+      void _srcset; void _sizes;
+      const amazon = rest.src ? inlineAmazon(rest.src) : null;
+      const src = amazon ? amazon.src : rest.src ? viaVercel(rest.src) : rest.src;
+      const known = !rest.width || !rest.height ? (amazon?.width && amazon.height ? { width: amazon.width, height: amazon.height } : intrinsicSize(rest.src) ?? (rest.src ? bucketBildMasse(rest.src) : null)) : null;
       return {
         tagName,
         attribs: {
-          ...attribs,
+          ...rest,
           ...(src ? { src } : {}),
-          ...(known && !attribs.width ? { width: String(known.width) } : {}),
-          ...(known && !attribs.height ? { height: String(known.height) } : {}),
+          ...(amazon ? { srcset: amazon.srcSet, sizes: amazon.sizes } : {}),
+          ...(known && !rest.width ? { width: String(known.width) } : {}),
+          ...(known && !rest.height ? { height: String(known.height) } : {}),
           loading: "lazy",
         },
       };

@@ -1,3 +1,5 @@
+import { aehnlicheSlugs } from "@/lib/related-slugs";
+import { galerieAltTexte } from "@/lib/galerie-alt";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -132,7 +134,7 @@ export default async function ReviewPage({ params }: PageProps<"/[kategorie]/[sl
   const analysis = parseAnalysis(r.analysis);
 
   const [related, posts, linked, conclusion, lexikon, pom] = await Promise.all([
-    getRelatedReviews(r.categoryId, r.id, 3),
+    getRelatedReviews(r.categoryId, r.id, 3, { slugs: aehnlicheSlugs(r.layoutData) }),
     getPostsForReview(r, 2),
     renderArticle(r.bodyHtml),
     renderArticle(r.conclusionHtml),
@@ -182,6 +184,7 @@ export default async function ReviewPage({ params }: PageProps<"/[kategorie]/[sl
   const name = productLabel(r.brand, r.productName);
   const inhaltCaption = r.layout === TESTVORLAGE_V2 ? contentImageCaption(r.contentImageAlt) : "Das Futter selbst";
   const gallery = (r.gallery ?? []).filter(Boolean);
+  const galerieAlt = galerieAltTexte(r.layoutData, name, gallery.length);
   const seoInput: ReviewSeoInput = {
     slug: r.slug, name: keywordName(r.keyword, r.brand, name), totalScore: r.totalScore, methodikVersion: r.methodikVersion, testedAt, verdict: r.verdict, pros: r.pros, cons: consWithClaims(r.cons, claims), claims,
     price: r.price, packageSize: r.packageSize, pricePerKg: r.pricePerKg, pricePerDay: r.pricePerDay, priceDate: r.priceDate, priceSource: priceSourceFromArticle(r.bodyHtml),
@@ -280,7 +283,7 @@ export default async function ReviewPage({ params }: PageProps<"/[kategorie]/[sl
               <ul className="mt-3 flex gap-3 overflow-x-auto pb-1" aria-label="Weitere Produktbilder">
                 {gallery.map((src, i) => (
                   <li key={src} className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-bg-soft">
-                    <FpImage src={src} alt={`${name} – weiteres Bild ${i + 1}`} sizes="96px" frame="1/1" />
+                    <FpImage src={src} alt={galerieAlt[i]} sizes="96px" frame="1/1" />
                   </li>
                 ))}
               </ul>
@@ -398,7 +401,7 @@ export default async function ReviewPage({ params }: PageProps<"/[kategorie]/[sl
                 </Link>
               </div>
               <h3 className="sr-only">Verwandte Tests</h3>
-              <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">{related.map((x) => <li key={x.id}><ReviewCard review={x} eager /></li>)}</ul>
+              <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">{related.map((x) => <li key={x.id}><ReviewCard review={x} /></li>)}</ul>
               <Link href={`/${r.category.slug}`} className="mt-6 inline-flex min-h-11 items-center gap-1 font-bold text-brand hover:underline">
                 Alle Tests: {r.category.name} <ArrowRight className="size-4" aria-hidden />
               </Link>
