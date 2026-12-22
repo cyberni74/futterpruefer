@@ -115,6 +115,7 @@ export default function ErgaenzungsfutterMethodikPage() {
         <p><em>Methodik für Ergänzungsfutter, Ampelgrenzen seit {METHODOLOGY_STAND} (Stand {METHODOLOGY_STAND}) · Verantwortlich: Redaktion Futterprüfer</em></p>
         <p><strong>Änderungsprotokoll:</strong></p>
         <ul>
+          <li><strong>21.12.2026:</strong> Umstellung der Noten auf deutsche Schulnoten (1,0 bis 6,0). Die Notenwörter folgen den Schulnoten; Punkte und Ampel bleiben unverändert.</li>
           <li><strong>05.11.2026:</strong> {METHODOLOGY_CHANGELOG_ERGAENZUNG_V2.replace(/^05\.11\.2026 – /, "")}</li>
           <li><strong>27.10.2026:</strong> Geltungsbereich festgelegt (Abschnitt 1, „Für welche Ergänzungsfutter gilt diese Bewertung?“): Ergänzungsfutter, die ein Futter im Alltagssinn sind und keinen benannten Wirkstoff haben, etwa Nassfutter-Filets und Snacks, bewerten wir nach der <Link href="/methodik">Methodik für Alleinfutter</Link> mit sechs Kriterien. Die fünf Kriterien dieser Seite gelten für funktionelle Ergänzungsfutter mit Wirkstoff oder Wirkversprechen. Durch diese Festlegung hat sich keine Punktzahl geändert. Ältere Tests funktioneller Produkte mit sechs Teilnoten bleiben nach den sechs Kriterien bewertet.</li>
           <li><strong>27.10.2026:</strong> Renaltec als Lücke in die Referenztabelle aufgenommen (Begründung in der Tabelle).</li>

@@ -108,7 +108,9 @@ describe("Entwürfe 17.10.2026", () => {
     const src = "https://m.media-amazon.com/images/I/71F9cjXp+ZL._AC_SL1500_.jpg";
     const html = `<figure><a href="https://www.amazon.de/dp/B0TEST?tag=cyberni7400-21" rel="sponsored nofollow noopener"><img src="${src}" alt="Packung"></a><figcaption>Bild: Amazon-Produktseite</figcaption></figure>`;
     const clean = sanitize(html);
-    expect(clean).toContain(src);
+    // Das Bild bleibt erhalten, kommt aber in passender Größe (höchstens 800 px) statt SL1500
+    expect(clean).toContain("https://m.media-amazon.com/images/I/71F9cjXp+ZL._AC_SL800_.jpg");
+    expect(clean).not.toContain("SL1500_");
     expect(clean).toContain("tag=cyberni7400-21");
     expect(clean).toContain("figcaption");
   });
