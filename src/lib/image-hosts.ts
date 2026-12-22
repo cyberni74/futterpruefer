@@ -139,3 +139,9 @@ export function viaVercel(src: string): string {
     return src;
   }
 }
+
+/** `<basis>-400.webp` oder `<basis>-800.webp` → `<basis>.webp`, sonst null (Rückfall, wenn nur die Größenvariante fehlt). */
+export function basisDatei(name: string): string | null {
+  const m = /^(.+)-(?:400|800)\.webp$/.exec(name);
+  return m ? `${m[1]}.webp` : null;
+}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BILDER_DATEINAME, blobBilderBaseUrl, viaVercel } from "./image-hosts";
+import { BILDER_DATEINAME, basisDatei, blobBilderBaseUrl, viaVercel } from "./image-hosts";
 import { responsiveImage } from "./image-variants";
 import { GET } from "../app/bilder/[name]/route";
 
@@ -113,6 +113,45 @@ describe("Route /bilder/[name]", () => {
     const res = await call("fehlt.webp");
     expect(res.status).toBe(404);
     expect(res.headers.get("cache-control")).toContain("s-maxage=60");
+  });
+
+  it("fehlende Variante -400/-800: liefert die Basisdatei, kurz gecacht", async () => {
+    for (const variante of ["test-bild-400.webp", "test-bild-800.webp"]) {
+      const angefragt: string[] = [];
+      vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+        angefragt.push(String(url));
+        if (String(url).endsWith("/test-bild.webp") && String(url).startsWith(BLOB)) return bild("BASIS");
+        return new Response("fehlt", { status: 404, headers: { "content-type": "text/plain" } });
+      }));
+      const res = await call(variante);
+      expect(res.status, variante).toBe(200);
+      expect(await res.text()).toBe("BASIS");
+      expect(res.headers.get("content-type")).toBe("image/webp");
+      expect(res.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+      expect(angefragt.some((u) => u.endsWith(`/${variante}`))).toBe(true);
+    }
+  });
+
+  it("vorhandene Variante wird unverändert und lang gecacht geliefert, ohne Basisdatei anzufragen", async () => {
+    const fetchMock = vi.fn(async (url: string) => (String(url).endsWith("/test-bild-400.webp") ? bild("VARIANTE") : new Response("x", { status: 404 })));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await call("test-bild-400.webp");
+    expect(await res.text()).toBe("VARIANTE");
+    expect(res.headers.get("cache-control")).toContain("s-maxage=604800");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("fehlt auch die Basisdatei: 404; Upstream-Fehler bei der Variante: kein Rückfall, 502", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("fehlt", { status: 404, headers: { "content-type": "text/plain" } })));
+    expect((await call("weg-400.webp")).status).toBe(404);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("kaputt", { status: 500 })));
+    expect((await call("weg-800.webp")).status).toBe(502);
+  });
+
+  it("Rückfall nur für -400/-800.webp, nicht für andere Namen", () => {
+    expect(basisDatei("a-b-400.webp")).toBe("a-b.webp");
+    expect(basisDatei("a-800.webp")).toBe("a.webp");
+    for (const n of ["a.webp", "a-600.webp", "a-400.png", "-400.webp", "a-400.webp.webp"]) expect(basisDatei(n), n).toBeNull();
   });
 
   it("wertet die Supabase-Antwort 400/not_found als fehlende Datei", async () => {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Award, CalendarCheck, Clock, PawPrint, RefreshCw, Scale, UserRound, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getRelatedReviews } from "@/lib/queries";
+import { amazonPriceUrl } from "@/lib/review-seo";
 import { getLinkTerms, getPostsForReview } from "@/lib/content";
 import { linkify } from "@/lib/linkify";
 import { sanitize } from "@/lib/sanitize";
@@ -75,6 +76,11 @@ export async function ReviewV2Article({ r, data, draftPreview }: { r: Review; da
     fazit: data.fazit ? { ...data.fazit, html: linkHtml(data.fazit.html) } : data.fazit,
   };
   const similar = related;
+  // Offenlegung: Satz zur Finanzierung über Partnerlinks nur, wenn der Test tatsächlich einen Amazon-Link enthält
+  const partnerLinks = Boolean(
+    kaufLink(data) ||
+      amazonPriceUrl({ html: [...(data.kapitel ?? []).map((k) => k.html ?? ""), data.fazit?.html ?? ""].join(" ") }),
+  );
   const moisture = null;
   const comparison = comparisonForReview({ title: r.title, productName: r.productName, keyword: r.keyword, categorySlug: r.category.slug, moisture });
   const faqLd = faqPageJsonLd(faqItems(data));
@@ -214,7 +220,7 @@ export async function ReviewV2Article({ r, data, draftPreview }: { r: Review; da
       )}
       <div className="mt-16"><WishBox /></div>
       <div className="mt-16"><NewsletterBox /></div>
-      <div className="mt-8 mb-12"><Disclosure /></div>
+      <div className="mt-8 mb-12"><Disclosure partnerLinks={partnerLinks} /></div>
       </div>
     </div>
   );
