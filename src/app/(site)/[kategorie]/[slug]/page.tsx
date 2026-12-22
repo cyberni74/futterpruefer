@@ -418,7 +418,7 @@ export default async function ReviewPage({ params }: PageProps<"/[kategorie]/[sl
         <div className="mt-16"><NewsletterBox /></div>
 
           {/* 10. Offenlegung */}
-          <div className="mt-8"><Disclosure /></div>
+          <div className="mt-8"><Disclosure partnerLinks={Boolean(amazonUrl)} /></div>
         </article>
 
         {/* 5. Inhaltsverzeichnis (Desktop, sticky) */}

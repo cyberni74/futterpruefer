@@ -1,4 +1,4 @@
-import { BILDER_DATEINAME, blobBilderObjektUrl, supabaseBilderObjektUrl } from "@/lib/image-hosts";
+import { BILDER_DATEINAME, basisDatei, blobBilderObjektUrl, supabaseBilderObjektUrl } from "@/lib/image-hosts";
 
 /**
  * Liefert Bilder primär aus Vercel Blob, bei 404 oder Upstream-Fehler aus dem öffentlichen Supabase-Bucket.
@@ -6,6 +6,7 @@ import { BILDER_DATEINAME, blobBilderObjektUrl, supabaseBilderObjektUrl } from "
  * Nur einzelne, geprüfte Dateinamen fester Hosts, kein Weiterleiten beliebiger URLs.
  */
 const OK = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";
+const FALLBACK = "public, max-age=300, s-maxage=300";
 const FEHLER = "public, max-age=60, s-maxage=60";
 
 type Quelle = { ok: true; body: ReadableStream | null; type: string } | { ok: false; missing: boolean };
@@ -33,23 +34,41 @@ async function lade(url: string): Promise<Quelle> {
   return { ok: true, body: upstream.body, type };
 }
 
+type Ergebnis = { ok: true; response: Response } | { ok: false; missing: boolean };
+
+/** Blob zuerst, dann Supabase. `missing` nur, wenn beide Quellen die Datei sicher nicht kennen. */
+async function ausQuellen(name: string): Promise<Ergebnis | null> {
+  const blobUrl = blobBilderObjektUrl(name);
+  const supabaseUrl = supabaseBilderObjektUrl(name);
+  if (!blobUrl || !supabaseUrl) return null;
+  const blob = await lade(blobUrl);
+  const quelle = blob.ok ? blob : await lade(supabaseUrl);
+  if (quelle.ok) {
+    return { ok: true, response: new Response(quelle.body, { status: 200, headers: { "Content-Type": quelle.type, "Cache-Control": OK, "X-Content-Type-Options": "nosniff" } }) };
+  }
+  return { ok: false, missing: blob.ok === false && blob.missing && quelle.missing };
+}
+
 export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   if (!BILDER_DATEINAME.test(name)) return antwort("Ungültiger Dateiname", 400);
-  const blobUrl = blobBilderObjektUrl(name);
-  const supabaseUrl = supabaseBilderObjektUrl(name);
-  if (!blobUrl || !supabaseUrl) return antwort("Ungültiger Dateiname", 400);
 
-  const blob = await lade(blobUrl);
-  if (blob.ok) {
-    return new Response(blob.body, { status: 200, headers: { "Content-Type": blob.type, "Cache-Control": OK, "X-Content-Type-Options": "nosniff" } });
+  const direkt = await ausQuellen(name);
+  if (!direkt) return antwort("Ungültiger Dateiname", 400);
+  if (direkt.ok) return direkt.response;
+
+  // Fehlt nur die Größenvariante, liefern wir die Basisdatei, damit kein kaputtes Bild erscheint.
+  // Kurz gecacht, damit eine später hochgeladene Variante bald greift.
+  const basis = direkt.missing ? basisDatei(name) : null;
+  if (basis && BILDER_DATEINAME.test(basis)) {
+    const ersatz = await ausQuellen(basis);
+    if (ersatz?.ok) {
+      const headers = new Headers(ersatz.response.headers);
+      headers.set("Cache-Control", FALLBACK);
+      return new Response(ersatz.response.body, { status: 200, headers });
+    }
+    if (ersatz && !ersatz.missing) return antwort("Bild nicht erreichbar", 502);
   }
 
-  const supabase = await lade(supabaseUrl);
-  if (supabase.ok) {
-    return new Response(supabase.body, { status: 200, headers: { "Content-Type": supabase.type, "Cache-Control": OK, "X-Content-Type-Options": "nosniff" } });
-  }
-
-  if (blob.missing && supabase.missing) return antwort("Nicht gefunden", 404);
-  return antwort("Bild nicht erreichbar", 502);
+  return direkt.missing ? antwort("Nicht gefunden", 404) : antwort("Bild nicht erreichbar", 502);
 }
