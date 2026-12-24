@@ -15,6 +15,9 @@ import { DEFAULT_OG_IMAGE, SITE, pageAlternates } from "@/lib/site";
 
 const EF_HUND = "ergaenzungsfuttermittel-hund";
 
+/** Kategorieseiten lesen searchParams (Filter) und laufen daher immer dynamisch; ohne diese Angabe wirft die statische Vorrenderung (generateStaticParams) DYNAMIC_SERVER_USAGE (HTTP 500). */
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
   try {
     return (await getCategories()).map((c) => ({ kategorie: c.slug }));

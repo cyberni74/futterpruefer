@@ -7,7 +7,7 @@ const linkClass = "inline-flex min-h-12 w-full items-center justify-center gap-2
 export function StartseitenTeaser() {
   return (
     <section aria-labelledby="futterrechner-teaser" className="mx-auto mt-6 max-w-6xl px-4">
-      <div className="rounded-3xl bg-brand-soft p-5 shadow-card md:grid md:grid-cols-2 md:items-center md:gap-8 md:p-8">
+      <div className="rounded-2xl border border-border bg-bg-soft p-5 md:grid md:grid-cols-2 md:items-center md:gap-8 md:p-8">
         <div>
           <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-brand"><Calculator aria-hidden className="size-4" /> Neu: Futterrechner</p>
           <h2 id="futterrechner-teaser" className="font-display mt-2 text-2xl font-extrabold md:text-3xl">Stimmen die Nährwerte Ihres Futters?</h2>

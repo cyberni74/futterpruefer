@@ -1,4 +1,5 @@
 import { ohneMethodikV1 } from "./methodik-rank";
+import { neuerTestText } from "@/lib/neuer-test-text";
 import { themedNeighborIds } from "./related-themed";
 import "server-only";
 import { cache } from "react";
@@ -149,7 +150,7 @@ export async function getFeaturedComparisons() {
   });
 }
 
-export type TickerEntry = { id: string; text: string; href: string | null; isWarning: boolean };
+export type TickerEntry = { id: string; text: string; href: string | null; isWarning: boolean; date?: Date | null };
 
 export async function getTickerEntries(): Promise<TickerEntry[]> {
   const now = new Date();
@@ -159,13 +160,13 @@ export async function getTickerEntries(): Promise<TickerEntry[]> {
       orderBy: [{ isWarning: "desc" }, { createdAt: "desc" }],
       take: 5,
     }),
-    prisma.review.findMany({ where: publishedWhere(), orderBy: { publishedAt: "desc" }, take: 3, select: { id: true, slug: true, title: true, totalScore: true, category: { select: { slug: true } } } }),
-    prisma.blogPost.findMany({ where: publishedWhere(), orderBy: { publishedAt: "desc" }, take: 2, select: { id: true, slug: true, title: true } }),
+    prisma.review.findMany({ where: publishedWhere(), orderBy: { publishedAt: "desc" }, take: 3, select: { id: true, slug: true, title: true, totalScore: true, publishedAt: true, category: { select: { slug: true } } } }),
+    prisma.blogPost.findMany({ where: publishedWhere(), orderBy: { publishedAt: "desc" }, take: 2, select: { id: true, slug: true, title: true, publishedAt: true } }),
   ]);
   return [
-    ...manual.map((m) => ({ id: m.id, text: m.text, href: m.href, isWarning: m.isWarning })),
-    ...reviews.map((r) => ({ id: r.id, text: `Neuer Test: ${r.title} – ${r.totalScore}/100 Punkte`, href: `/${r.category.slug}/${r.slug}`, isWarning: false })),
-    ...posts.map((p) => ({ id: p.id, text: `Fachblog: ${p.title}`, href: blogPath(p.slug), isWarning: false })),
+    ...manual.map((m) => ({ id: m.id, text: m.text, href: m.href, isWarning: m.isWarning, date: m.createdAt })),
+    ...reviews.map((r) => ({ id: r.id, text: neuerTestText(r.title, r.totalScore), href: `/${r.category.slug}/${r.slug}`, isWarning: false, date: r.publishedAt })),
+    ...posts.map((p) => ({ id: p.id, text: `Fachblog: ${p.title}`, href: blogPath(p.slug), isWarning: false, date: p.publishedAt })),
   ];
 }
 

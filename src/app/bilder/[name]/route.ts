@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { BILDER_DATEINAME, basisDatei, blobBilderObjektUrl, supabaseBilderObjektUrl } from "@/lib/image-hosts";
 
 /**
@@ -13,6 +15,18 @@ type Quelle = { ok: true; body: ReadableStream | null; type: string } | { ok: fa
 
 function antwort(text: string, status: number): Response {
   return new Response(text, { status, headers: { "Cache-Control": FEHLER } });
+}
+
+/** Nur lokal: `IMAGE_STORE_LOCAL_DIR` (nie zusammen mit Blob-Token oder auf Vercel) liefert Testbilder aus einem Verzeichnis. */
+async function ladeLokal(name: string): Promise<Quelle | null> {
+  const dir = process.env.IMAGE_STORE_LOCAL_DIR?.trim();
+  if (!dir || process.env.BLOB_READ_WRITE_TOKEN || process.env.VERCEL) return null;
+  try {
+    const data = await readFile(path.join(dir, name));
+    return { ok: true, body: new Blob([new Uint8Array(data)]).stream(), type: "image/webp" };
+  } catch {
+    return { ok: false, missing: true };
+  }
 }
 
 async function lade(url: string): Promise<Quelle> {
@@ -41,7 +55,7 @@ async function ausQuellen(name: string): Promise<Ergebnis | null> {
   const blobUrl = blobBilderObjektUrl(name);
   const supabaseUrl = supabaseBilderObjektUrl(name);
   if (!blobUrl || !supabaseUrl) return null;
-  const blob = await lade(blobUrl);
+  const blob = (await ladeLokal(name)) ?? (await lade(blobUrl));
   const quelle = blob.ok ? blob : await lade(supabaseUrl);
   if (quelle.ok) {
     return { ok: true, response: new Response(quelle.body, { status: 200, headers: { "Content-Type": quelle.type, "Cache-Control": OK, "X-Content-Type-Options": "nosniff" } }) };

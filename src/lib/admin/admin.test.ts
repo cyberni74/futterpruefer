@@ -122,9 +122,9 @@ describe("upload", () => {
     expect(isAllowedSharpFormat(undefined)).toBe(false);
   });
   it("baut SEO-Dateinamen", () => {
-    expect(buildImageFileName("Rinti Kennerfleisch Rind & Huhn", "abc123")).toBe("rinti-kennerfleisch-rind-und-huhn-abc123.webp");
-    expect(buildImageFileName("", "x")).toBe("bild-x.webp");
-    expect(buildImageFileName("Müsli")).toMatch(/^muesli-[a-z0-9]{6}\.webp$/);
+    expect(buildImageFileName("Rinti Kennerfleisch Rind & Huhn", "abc123")).toBe("rinti-kennerfleisch-rind-und-huhn-abc123-w1000.webp");
+    expect(buildImageFileName("", "x")).toBe("bild-x-w1000.webp");
+    expect(buildImageFileName("Müsli")).toMatch(/^muesli-[a-z0-9]{6}-w1000\.webp$/);
   });
   it("schlägt Alt-Texte vor", () => {
     expect(altSuggestion("review", "Rinti Gold")).toBe("Verpackung von Rinti Gold");

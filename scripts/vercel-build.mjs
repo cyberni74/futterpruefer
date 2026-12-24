@@ -56,6 +56,14 @@ for (const [label, cmd, args] of [
   ["Bildvarianten", "node", ["scripts/image-variants.mjs"]],
   ["Next-Build", "npx", ["next", "build"]],
 ]) {
+  if (label === "Migrationen" && process.env.SKIP_PRISMA_MIGRATE === "1") {
+    console.log("[migrate] übersprungen: SKIP_PRISMA_MIGRATE=1");
+    continue;
+  }
+  if (label === "Bildvarianten" && process.env.SKIP_LEGACY_IMAGE_VARIANTS === "1") {
+    console.log("[bildvarianten] übersprungen: SKIP_LEGACY_IMAGE_VARIANTS=1");
+    continue;
+  }
   log(`${label} …`);
   const r = spawnSync(cmd, args, { stdio: "inherit", env });
   if (r.status !== 0) fail(`${label} fehlgeschlagen (Exit ${r.status})`);

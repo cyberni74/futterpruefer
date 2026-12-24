@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isVariantName, responsiveImage, variantName } from "./image-variants";
+import { hasVerifiedWidths, isVariantName, responsiveImage, variantName } from "./image-variants";
 
 const SUPA = "https://cotopvhmsqztjtdsdnoc.supabase.co/storage/v1/object/public/bilder/alter-hund-abc123.webp";
 
@@ -27,8 +27,20 @@ describe("responsiveImage", () => {
     expect(responsiveImage("/tests/unbekannt.webp")).toEqual({ src: "/tests/unbekannt.webp" });
   });
 
-  it("setzt für Supabase-Bilder erst nach dem Bereit-Flag ein srcset (hier: Flag aus)", () => {
+  it("gibt Bestandsbildern mit unbekannter Breite kein srcset (kein pauschales 1000w)", () => {
     expect(responsiveImage(SUPA)).toEqual({ src: "/bilder/alter-hund-abc123.webp" });
+    const blob = "https://abc123.public.blob.vercel-storage.com/bilder/alter-hund-abc123.webp";
+    const r = responsiveImage(blob);
+    expect(r.srcSet).toBeUndefined();
+    expect(JSON.stringify(r)).not.toMatch(/\d+w/);
+  });
+
+  it("Kennung nur am Dateiende vor .webp, Varianten und fremde Namen gelten nicht", () => {
+    expect(hasVerifiedWidths("x-abc123-w1000.webp")).toBe(true);
+    expect(hasVerifiedWidths("x-abc123.webp")).toBe(false);
+    expect(hasVerifiedWidths("x-w1000-abc123.webp")).toBe(false);
+    expect(hasVerifiedWidths("x-w1000.png")).toBe(false);
+    expect(responsiveImage(`${SUPA.replace("alter-hund-abc123", "alter-hund-abc123-w1000-400")}`).srcSet).toBeUndefined();
   });
 
   it("lässt fremde Hosts und ungültige Angaben unverändert", () => {

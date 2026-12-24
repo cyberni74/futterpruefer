@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, FlaskConical, Scale } from "lucide-react";
+import { ArrowRight, BadgeCheck, Scale } from "lucide-react";
 import { HeroSearch } from "@/components/hero-search";
 import { FpImage } from "@/components/fp-image";
 import { hyphenateCategory } from "@/lib/urls";
@@ -9,8 +9,14 @@ type Leaders = Awaited<ReturnType<typeof getCategoryLeaders>>;
 
 const TRUST = [
   { Icon: BadgeCheck, text: "Methodik offengelegt" },
-  { Icon: FlaskConical, text: "Offene 100-Punkte-Methodik" },
   { Icon: Scale, text: "Faktencheck der Werbeaussagen" },
+] as const;
+
+/** Wege zu den Grundlagen der Redaktion. */
+const ABOUT = [
+  { href: "/methodik", label: "Methodik" },
+  { href: "/team", label: "Redaktion" },
+  { href: "/methodik#unabhaengigkeit", label: "Finanzierung" },
 ] as const;
 
 const HERO_IMAGE = "/brand/drei-hunde-auf-blumenwiese-hundefutter-test.webp";
@@ -26,26 +32,32 @@ const GROUPS = [
 export function HomeHero({ leaders }: { leaders: Leaders }) {
   const total = leaders.reduce((n, l) => n + l.count, 0);
   return (
-    <section aria-labelledby="home-h1" className="overflow-hidden rounded-3xl bg-brand-soft">
-      <div className="relative">
-        {/* Handy: Bild als Banner oben; ab Tablet: Hintergrundbild rechts mit Verlauf zum Text */}
-        <div className="relative aspect-[16/10] md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[60%]">
-          <FpImage src={HERO_IMAGE} alt={HERO_ALT} blur={HERO_BLUR} sizes="(min-width:1152px) 670px, (min-width:768px) 58vw, calc(100vw - 32px)" priority frame="16/10" className="object-[50%_62%]" />
-          <div aria-hidden className="absolute inset-y-0 left-0 hidden w-1/4 bg-gradient-to-r from-brand-soft to-transparent md:block" />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-soft to-transparent md:hidden" />
-        </div>
-        <div className="relative px-5 pb-2 pt-4 md:max-w-[47%] md:px-10 md:pb-4 md:pt-12">
+    <section aria-labelledby="home-h1" className="overflow-hidden rounded-2xl border border-border bg-bg-soft">
+      <div className="grid items-center gap-6 px-5 pb-2 pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] md:gap-10 md:px-10 md:pt-10">
+        <div>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-brand-strong">
             {TRUST.map(({ Icon, text }) => (
               <li key={text} className="flex items-center gap-1.5"><Icon className="size-4" aria-hidden />{text}</li>
             ))}
           </ul>
-          <h1 id="home-h1" className="mt-4 text-4xl font-extrabold leading-[1.1] text-balance md:text-4xl lg:text-[2.6rem]">Hunde- und Katzenfutter im Fachtest – mit offengelegter Methodik</h1>
-          <p className="mt-4 text-lg text-muted">
+          <h1 id="home-h1" className="mt-4 text-3xl font-extrabold leading-[1.12] text-balance md:text-4xl lg:text-[2.6rem]">Hunde- und Katzenfutter im Fachtest</h1>
+          <p className="mt-4 max-w-xl text-lg text-muted">
             {total > 0 ? `${total} Futtersorten` : "Futtersorten"} geprüft nach einer offenen{" "}
             <Link href="/methodik" className="font-semibold text-brand underline">100-Punkte-Methodik</Link>: Rohstoffe, Schadstoffe, Nährstoffprofil, Deklaration und Preis-Leistung.
           </p>
-          <div className="mt-6 max-w-xl"><HeroSearch /></div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/tests" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 font-bold text-white hover:bg-accent-strong dark:text-black">Futtertest finden<ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href="/methodik" className="inline-flex min-h-12 items-center rounded-full border border-border bg-surface px-6 font-bold hover:border-brand hover:text-brand">So prüfen wir</Link>
+          </div>
+          <div className="mt-5 max-w-xl"><HeroSearch /></div>
+          <ul aria-label="Über Futterprüfer" className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            {ABOUT.map((a) => (
+              <li key={a.href}><Link href={a.href} className="inline-flex min-h-9 items-center font-semibold text-brand underline underline-offset-4 hover:text-brand-strong">{a.label}</Link></li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative aspect-[16/9] overflow-hidden rounded-xl md:aspect-[4/3]">
+          <FpImage src={HERO_IMAGE} alt={HERO_ALT} blur={HERO_BLUR} sizes="(min-width:768px) 336px, calc(100vw - 40px)" priority frame="16/10" className="object-[50%_62%]" />
         </div>
       </div>
 
@@ -53,7 +65,7 @@ export function HomeHero({ leaders }: { leaders: Leaders }) {
         {GROUPS.map((g) => {
           const cats = leaders.filter((l) => l.animal === g.animal);
           return (
-            <div key={g.animal} className="rounded-2xl border border-border bg-surface p-4 shadow-card">
+            <div key={g.animal} className="rounded-xl border border-border bg-surface p-4">
               <p className="flex items-center gap-2 text-lg font-extrabold"><span aria-hidden className="text-2xl">{g.emoji}</span>{g.title}</p>
               <ul className="mt-3 grid gap-2">
                 {cats.map((c) => (

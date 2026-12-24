@@ -1,13 +1,23 @@
 import manifest from "@/data/image-variants.json";
-import ready from "@/data/image-variants-ready.json";
 import { amazonSizedUrl, BILDER_BUCKET, isAmazonHotlink, SUPABASE_IMAGE_HOST, VERCEL_BLOB_IMAGE_HOST, viaVercel } from "./image-hosts";
 
 /** Breiten der vorab erzeugten Varianten (Supabase-Bucket „bilder“). Die Originaldatei ist die größte Stufe. */
 export const VARIANT_WIDTHS = [400, 800] as const;
 /** Amazon-Größenstufen über den Suffix `._AC_SL<px>_.`. */
 export const AMAZON_WIDTHS = [300, 500, 800, 1000] as const;
-/** Breite der Original-Uploads im srcset (Uploads bis 1600 px, neuere bis 1000 px). */
-const ORIGINAL_WIDTH = 1600;
+/**
+ * Breite der Basisdatei im srcset. Die Upload-Pipeline begrenzt sie auf MAX_IMAGE_WIDTH (1000 px) und
+ * verlangt mindestens ebenso viel (nie hochskaliert). Nur Dateien mit der Kennung `-w1000` vor der Endung
+ * stammen aus dieser Pipeline; für sie sind 400w/800w/1000w nachweislich real.
+ */
+export const ORIGINAL_WIDTH = 1000;
+/** Dateikennung der geprüften Upload-Pipeline: `name-abc123-w1000.webp`. */
+export const VERIFIED_MARK = `-w${ORIGINAL_WIDTH}`;
+
+/** Bestandsbilder (ohne Kennung) haben unbekannte Breiten und bekommen kein srcset. */
+export function hasVerifiedWidths(name: string): boolean {
+  return name.endsWith(`${VERIFIED_MARK}.webp`);
+}
 
 const BUCKET_PREFIX = `/storage/v1/object/public/${BILDER_BUCKET}/`;
 
@@ -35,8 +45,9 @@ export type ResponsiveImage = { src: string; srcSet?: string };
 
 /**
  * Bild-URL plus srcset aus vorab erzeugten Varianten. Ohne bekannte Varianten bleibt es bei der einen URL.
- * Supabase: jede Datei im Bucket hat -400/-800 (Upload erzeugt sie, der Build ergänzt ältere).
- * Das srcset erscheint erst, wenn der Build per Bereit-Flag bestätigt hat, dass alle Varianten vorhanden sind.
+ * Bucket/Blob: nur Dateien der geprüften Upload-Pipeline (Kennung `-w1000`) bekommen ein srcset mit
+ * 400w/800w/1000w. Bestandsbilder mit unbekannter Breite bleiben bei der einen URL: lieber kein
+ * Descriptor als ein falscher (-400/-800 wären bei schmalen Altbildern nicht 400/800 px breit).
  */
 export function responsiveImage(src: string): ResponsiveImage {
   const r = responsiveImageRoh(src);
@@ -64,7 +75,7 @@ function responsiveImageRoh(src: string): ResponsiveImage {
       : url.hostname === VERCEL_BLOB_IMAGE_HOST && url.pathname.startsWith(blobPrefix)
         ? url.pathname.slice(blobPrefix.length)
         : "";
-    if (ready.supabase && url.protocol === "https:" && name) {
+    if (url.protocol === "https:" && name && hasVerifiedWidths(name)) {
       if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/.test(name) && !isVariantName(name)) {
         const at = (n: string) => url.hostname === VERCEL_BLOB_IMAGE_HOST
           ? `https://${VERCEL_BLOB_IMAGE_HOST}${blobPrefix}${n}`
