@@ -29,6 +29,8 @@ import { splitHeroCaption } from "@/lib/hero-caption";
 import { sanitize } from "@/lib/sanitize";
 import { blogPath, blogSlugLookupKeys, canonicalBlogSlug } from "@/lib/blog-slug-aliases";
 import { ComparisonTable } from "@/components/comparison-table";
+import { blogToolFor } from "@/lib/blog-tools";
+import { TrockenmasseVergleich } from "@/components/trockenmasse/trockenmasse-vergleich";
 import { comparisonIdForBlogSlug, publishedComparisonRows, splitFirstVtTable } from "@/lib/comparison-table";
 
 export const revalidate = 3600;
@@ -202,6 +204,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           <div dangerouslySetInnerHTML={{ __html: body }} />
         )}
       </div>
+      {blogToolFor(p.slug) === "trockenmasse-vergleich" ? <TrockenmasseVergleich /> : null}
       <BodyGauges />
       {vergleiche.length === 1 && (
         <p className="mt-8 rounded-2xl border border-border bg-surface p-4 text-sm">
