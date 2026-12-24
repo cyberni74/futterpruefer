@@ -11,6 +11,8 @@ import { resolvePublish, statusKey, STATUS_LABEL } from "@/lib/admin/publish";
 import { applyRedirectPlan, contentPath, planSlugRedirect } from "@/lib/admin/redirects";
 import { fail, guard, ok, revalidateAdmin } from "@/lib/admin/guard";
 import { revalidateTerms } from "@/lib/admin/revalidate-terms";
+import { contentSaveChanges, isPubliclyLive } from "@/lib/indexnow";
+import { notifyIndexNow } from "@/lib/indexnow-notify";
 
 export async function saveLexikon(id: string | null, _prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const denied = await guard();
@@ -62,6 +64,13 @@ export async function saveLexikon(id: string | null, _prev: ActionResult | null,
 
   revalidateTerms();
   revalidateAdmin();
+  // IndexNow: nur nach erfolgreichem Speichern, nur tatsächlich öffentliche Änderungen
+  notifyIndexNow(
+    contentSaveChanges(
+      existing ? { path: contentPath("lexikon", existing.slug), live: isPubliclyLive(existing.status, existing.publishedAt) } : null,
+      { path: contentPath("lexikon", v.slug), live: isPubliclyLive(pub.status, pub.publishedAt) },
+    ),
+  );
 
   if (!existing) redirect(`/admin/lexikon/${savedId}?neu=1`);
 
@@ -72,11 +81,13 @@ export async function saveLexikon(id: string | null, _prev: ActionResult | null,
 
 export async function deleteLexikon(id: string) {
   await requireAdmin();
-  const entry = await prisma.lexikonEntry.findUnique({ where: { id }, select: { slug: true } });
+  const entry = await prisma.lexikonEntry.findUnique({ where: { id }, select: { slug: true, status: true, publishedAt: true } });
   if (!entry) return { ok: false, message: "Eintrag nicht gefunden." };
   const path = contentPath("lexikon", entry.slug);
   await prisma.$transaction([prisma.redirect.deleteMany({ where: { toPath: path } }), prisma.lexikonEntry.delete({ where: { id } })]);
   revalidateTerms();
   revalidateAdmin();
+  // IndexNow: ausdrücklich gelöschter Inhalt, nur wenn er öffentlich war
+  if (isPubliclyLive(entry.status, entry.publishedAt)) notifyIndexNow([{ url: path, change: "deleted" }]);
   redirect("/admin/lexikon?geloescht=1");
 }

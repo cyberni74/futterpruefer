@@ -9,6 +9,8 @@ import { blogFormToRaw, blogSchema, isUniqueViolation, toFieldErrors, type Actio
 import { resolvePublish, statusKey, STATUS_LABEL } from "@/lib/admin/publish";
 import { applyRedirectPlan, contentPath, planSlugRedirect } from "@/lib/admin/redirects";
 import { fail, guard, ok, revalidateAdmin } from "@/lib/admin/guard";
+import { contentSaveChanges, isPubliclyLive } from "@/lib/indexnow";
+import { notifyIndexNow } from "@/lib/indexnow-notify";
 
 export async function savePost(id: string | null, _prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const denied = await guard();
@@ -58,6 +60,13 @@ export async function savePost(id: string | null, _prev: ActionResult | null, fo
 
   revalidateContent("blog", [existing?.slug, v.slug]);
   revalidateAdmin();
+  // IndexNow: nur nach erfolgreichem Speichern, nur tatsächlich öffentliche Änderungen
+  notifyIndexNow(
+    contentSaveChanges(
+      existing ? { path: contentPath("blog", existing.slug), live: isPubliclyLive(existing.status, existing.publishedAt) } : null,
+      { path: contentPath("blog", v.slug), live: isPubliclyLive(pub.status, pub.publishedAt) },
+    ),
+  );
 
   if (!existing) redirect(`/admin/blog/${savedId}?neu=1`);
 
@@ -68,11 +77,13 @@ export async function savePost(id: string | null, _prev: ActionResult | null, fo
 
 export async function deletePost(id: string) {
   await requireAdmin();
-  const post = await prisma.blogPost.findUnique({ where: { id }, select: { slug: true } });
+  const post = await prisma.blogPost.findUnique({ where: { id }, select: { slug: true, status: true, publishedAt: true } });
   if (!post) return { ok: false, message: "Artikel nicht gefunden." };
   const path = contentPath("blog", post.slug);
   await prisma.$transaction([prisma.redirect.deleteMany({ where: { toPath: path } }), prisma.blogPost.delete({ where: { id } })]);
   revalidateContent("blog", [post.slug]);
   revalidateAdmin();
+  // IndexNow: ausdrücklich gelöschter Inhalt, nur wenn er öffentlich war
+  if (isPubliclyLive(post.status, post.publishedAt)) notifyIndexNow([{ url: path, change: "deleted" }]);
   redirect("/admin/blog?geloescht=1");
 }
