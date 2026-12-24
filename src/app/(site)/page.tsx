@@ -6,7 +6,7 @@ import { HomeHero } from "@/components/home-hero";
 import { StartseitenTeaser } from "@/components/futterrechner/startseiten-teaser";
 import { ProductOfMonthHero } from "@/components/product-of-month";
 import { FeaturedComparisonHero } from "@/components/featured-comparison";
-import { Ticker } from "@/components/ticker";
+import { Meldungen } from "@/components/meldungen";
 import { ReviewCard } from "@/components/review-card";
 import { BlogCard } from "@/components/blog-card";
 import { SectionHeading } from "@/components/section-heading";
@@ -76,15 +76,18 @@ export default async function Home() {
         <HomeHero leaders={leaders} />
       </div>
 
-      <StartseitenTeaser />
-
-      <div className="mt-8">
-        <Ticker items={ticker} />
+      <div className="mx-auto mt-8 max-w-6xl px-4">
+        <Meldungen items={ticker} />
       </div>
 
       <div className="mx-auto max-w-6xl px-4">
         {featured.map((c) => <div key={c.slug} className="mt-10"><FeaturedComparisonHero comparison={c} /></div>)}
         {pom && <div className="mt-10"><ProductOfMonthHero pom={pom} /></div>}
+      </div>
+
+      <div className="mt-4"><StartseitenTeaser /></div>
+
+      <div className="mx-auto max-w-6xl px-4">
 
         <section aria-labelledby="neueste-tests" className="mt-16">
           <SectionHeading id="neueste-tests" kicker="Frisch geprüft" title="Neueste Futtertests für Hund und Katze" href="/tests" linkLabel="Alle Futtertests" />

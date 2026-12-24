@@ -97,7 +97,7 @@ export function ImageField({ kind, nameSource, initialUrl, initialAlt = "", init
               className="block w-full min-h-11 text-sm text-fg file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-0 file:bg-brand-soft file:px-4 file:font-semibold file:text-brand"
             />
             <p id={`${uid}-file-hint`} className="text-xs text-muted">
-              JPEG, PNG, WebP oder AVIF, max. 8 MB. Wird automatisch gedreht, auf max. 1600 px verkleinert und als WebP gespeichert.
+              JPEG, PNG, WebP oder AVIF, mindestens 1000 px breit, max. 8 MB. Wird automatisch gedreht, auf max. 1000 px verkleinert und als WebP gespeichert.
             </p>
             {url && (
               <button

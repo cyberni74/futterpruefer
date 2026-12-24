@@ -49,8 +49,8 @@ export function priceClassCandidateWhere(preis: PriceClassKey): Prisma.ReviewWhe
  * (Postgres vergleicht JSON-Typen untereinander, ein Cast auf numeric bricht die Abfrage,
  * sobald dort keine Zahl steht). Deshalb prüft `hasPriceSource` und das Limit gilt danach.
  */
-export function reviewsMatchingPriceFilter<T extends PriceSourceReview>(rows: T[]): T[] {
-  return rows.filter(hasPriceSource).slice(0, REVIEW_LIST_CAP);
+export function reviewsMatchingPriceFilter<T extends PriceSourceReview>(rows: T[], limit = REVIEW_LIST_CAP): T[] {
+  return rows.filter(hasPriceSource).slice(0, limit);
 }
 
 /** Zelle „Preisklasse“ im Vergleich. Ohne Quelle: „keine Angabe“, sonst Klasse und ggf. €/kg. */

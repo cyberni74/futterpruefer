@@ -1,8 +1,8 @@
 import sharp from "sharp";
 import { auth } from "@/auth";
-import { MAX_IMAGE_WIDTH, MAX_UPLOAD_BYTES, altSuggestion, buildImageFileName, isAllowedSharpFormat, parseVariant } from "@/lib/admin/upload";
-import { uploadPublicImage } from "@/lib/supabase-storage";
-import { VARIANT_WIDTHS, variantName } from "@/lib/image-variants";
+import { MAX_UPLOAD_BYTES, isAllowedSharpFormat, parseVariant } from "@/lib/admin/upload";
+import { storeImageSet } from "@/lib/admin/store-image";
+import { ImageStoreConfigError, selectImageStore } from "@/lib/image-store";
 
 export const dynamic = "force-dynamic";
 
@@ -39,33 +39,13 @@ export async function POST(request: Request) {
   }
   if (!isAllowedSharpFormat(meta.format, meta.compression)) return error("Nur JPEG, PNG, WebP oder AVIF erlaubt.", 415);
 
-  let output: Buffer;
-  let blurBuf: Buffer;
+  let store: ReturnType<typeof selectImageStore>;
   try {
-    output = await sharp(input).rotate().resize({ width: MAX_IMAGE_WIDTH, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
-    blurBuf = await sharp(input).rotate().resize(16, 16, { fit: "inside" }).webp({ quality: 40 }).toBuffer();
+    store = selectImageStore();
   } catch (e) {
-    console.error("upload: sharp", e);
-    return error("Das Bild konnte nicht verarbeitet werden.", 422);
+    return error(e instanceof ImageStoreConfigError ? e.message : "Der Bildspeicher ist falsch konfiguriert.", 503);
   }
-  const blur = `data:image/webp;base64,${blurBuf.toString("base64")}`;
-  const fileName = buildImageFileName(variant ? `${name} ${variant}` : name);
-
-  // Varianten zuerst: ein Bild ohne -400/-800 darf nie im Bucket stehen (das srcset setzt sie voraus).
-  for (const width of VARIANT_WIDTHS) {
-    let variant: Buffer;
-    try {
-      variant = await sharp(output).resize({ width, withoutEnlargement: true }).webp({ quality: 60 }).toBuffer();
-    } catch (e) {
-      console.error("upload: sharp Variante", e);
-      return error("Das Bild konnte nicht verarbeitet werden.", 422);
-    }
-    const storedVariant = await uploadPublicImage(variantName(fileName, width), variant);
-    if ("error" in storedVariant) return error(storedVariant.error, storedVariant.status);
-  }
-
-  const stored = await uploadPublicImage(fileName, output);
-  if ("error" in stored) return error(stored.error, stored.status);
-
-  return Response.json({ url: stored.url, blur, altSuggestion: altSuggestion(kind, name, variant) });
+  const result = await storeImageSet(input, name, kind, variant, store);
+  if ("error" in result) return error(result.error, result.status);
+  return Response.json({ url: result.url, blur: result.blur, altSuggestion: result.altSuggestion });
 }

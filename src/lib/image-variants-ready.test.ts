@@ -1,20 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { responsiveImage } from "./image-variants";
 
-vi.mock("@/data/image-variants-ready.json", () => ({ default: { supabase: true } }));
+const BASE = "https://cotopvhmsqztjtdsdnoc.supabase.co/storage/v1/object/public/bilder";
 
-describe("responsiveImage mit Bereit-Flag", () => {
-  it("setzt für Supabase-Bilder -400/-800 und das Original ins srcset", async () => {
-    const { responsiveImage } = await import("./image-variants");
-    const base = "https://cotopvhmsqztjtdsdnoc.supabase.co/storage/v1/object/public/bilder";
-    const r = responsiveImage(`${base}/alter-hund-abc123.webp`);
-    // Bucket-Bilder laufen über /bilder (Vercel-Cache), die Varianten-Stufen bleiben erhalten
-    expect(r.src).toBe("/bilder/alter-hund-abc123.webp");
-    expect(r.srcSet).toBe("/bilder/alter-hund-abc123-400.webp 400w, /bilder/alter-hund-abc123-800.webp 800w, /bilder/alter-hund-abc123.webp 1600w");
+describe("responsiveImage: nur geprüfte Upload-Dateien bekommen ein srcset", () => {
+  it("Datei der Upload-Pipeline (-w1000): 400w, 800w, 1000w", () => {
+    const r = responsiveImage(`${BASE}/alter-hund-abc123-w1000.webp`);
+    expect(r.src).toBe("/bilder/alter-hund-abc123-w1000.webp");
+    expect(r.srcSet).toBe("/bilder/alter-hund-abc123-w1000-400.webp 400w, /bilder/alter-hund-abc123-w1000-800.webp 800w, /bilder/alter-hund-abc123-w1000.webp 1000w");
   });
 
-  it("macht aus einer Variante keine weitere Variante", async () => {
-    const { responsiveImage } = await import("./image-variants");
-    const url = "https://cotopvhmsqztjtdsdnoc.supabase.co/storage/v1/object/public/bilder/alter-hund-abc123-400.webp";
-    expect(responsiveImage(url)).toEqual({ src: "/bilder/alter-hund-abc123-400.webp" });
+  it("Bestandsdatei ohne Kennung: nur src, kein Descriptor", () => {
+    expect(responsiveImage(`${BASE}/alter-hund-abc123.webp`)).toEqual({ src: "/bilder/alter-hund-abc123.webp" });
+  });
+
+  it("macht aus einer Variante keine weitere Variante", () => {
+    expect(responsiveImage(`${BASE}/alter-hund-abc123-w1000-400.webp`)).toEqual({ src: "/bilder/alter-hund-abc123-w1000-400.webp" });
   });
 });

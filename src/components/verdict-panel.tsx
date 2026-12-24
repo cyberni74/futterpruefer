@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { methodikLabel } from "@/lib/methodik-label";
 import { CalendarClock, Check, Info, X } from "lucide-react";
 import { alleinfutterDeckelHinweis } from "@/lib/deckel-hinweis";
 import { CRITERIA, type Scores } from "@/lib/scoring";
@@ -20,7 +21,10 @@ export type VerdictData = Scores & {
 };
 
 /** Testergebnis-Box (früher „Fazit“; das einzige Fazit-H2 ist das SEO-Fazit): Punkte-Ring, Kriterien-Balken, Klartext-Fazit, Pro/Contra. */
-export function VerdictPanel({ data, showWarning = false, bars, capNote, safetyWarning }: { data: VerdictData; showWarning?: boolean; bars?: CriteriaBarItem[]; capNote?: string; safetyWarning?: string }) {
+/** Belegte Prüfgrundlage neben dem Ergebnis: nur Angaben, die aus dem Datensatz stammen. */
+export type Pruefgrundlage = { testedAt?: Date | string | null; author?: React.ReactNode; quellenHref?: string | null };
+
+export function VerdictPanel({ data, showWarning = false, bars, capNote, safetyWarning, grundlage }: { data: VerdictData; showWarning?: boolean; bars?: CriteriaBarItem[]; capNote?: string; safetyWarning?: string; grundlage?: Pruefgrundlage }) {
   const scores = Object.fromEntries(CRITERIA.map((c) => [c.key, Number(data?.[c.key] ?? 0) || 0])) as Scores;
   const gewertet = Number(data?.totalScore ?? 0) || 0;
   // Eigene Balken (Ergänzungsfutter) bringen den Hinweis mit. Sonst aus den sechs Teilwerten.
@@ -28,11 +32,14 @@ export function VerdictPanel({ data, showWarning = false, bars, capNote, safetyW
   const pros = (data?.pros ?? []).map((p) => p?.trim()).filter(Boolean);
   const cons = (data?.cons ?? []).map((p) => p?.trim()).filter(Boolean);
   const updated = data?.updatedAt ? new Date(data.updatedAt) : null;
+  const tested = grundlage?.testedAt ? new Date(grundlage.testedAt) : null;
+  const testedOk = tested && !Number.isNaN(tested.getTime()) ? tested : null;
+  const methodikText = methodikLabel(data?.methodikVersion);
   return (
-    <section aria-labelledby="fazit-heading" className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
+    <section aria-labelledby="fazit-heading" className="overflow-hidden rounded-2xl border border-border bg-surface">
       {showWarning && <WarningBanner scoreHarmful={scores.scoreHarmful} reason={data?.harmfulReason} flush />}
       {safetyWarning ? <WarningBanner scoreHarmful={0} title="Warnhinweis: Sicherheit" reason={safetyWarning} flush /> : null}
-      <div className="p-5 md:p-8">
+      <div className="p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="fazit-heading" className="text-2xl font-extrabold">Testergebnis</h2>
           {updated && !Number.isNaN(updated.getTime()) && (
@@ -42,18 +49,26 @@ export function VerdictPanel({ data, showWarning = false, bars, capNote, safetyW
             </p>
           )}
         </div>
-        <div className="mt-6 flex flex-col items-center gap-8 md:flex-row md:items-center md:gap-10">
+        {grundlage && (
+          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-y border-border py-2 text-sm">
+            {testedOk && <div className="flex gap-1.5"><dt className="text-muted">Getestet am</dt><dd className="font-semibold"><time dateTime={testedOk.toISOString()}>{formatDate(testedOk)}</time></dd></div>}
+            {grundlage.author && <div className="flex gap-1.5"><dt className="text-muted">Autor</dt><dd className="font-semibold">{grundlage.author}</dd></div>}
+            <div className="flex gap-1.5"><dt className="text-muted">Bewertung nach</dt><dd className="font-semibold"><Link href="/methodik" className="text-brand underline underline-offset-2">{methodikText}</Link></dd></div>
+            {grundlage.quellenHref && <div className="flex gap-1.5"><dt className="text-muted">Quellen</dt><dd className="font-semibold"><a href={grundlage.quellenHref} className="text-brand underline underline-offset-2">im Artikel</a></dd></div>}
+          </dl>
+        )}
+        <div className="mt-4 flex flex-col items-center gap-6 md:flex-row md:items-center md:gap-8">
           <ScoreRing score={gewertet} methodikVersion={data?.methodikVersion} />
           <div className="w-full flex-1">
             <CriteriaBars scores={scores} items={bars} methodikVersion={data?.methodikVersion} />
           </div>
         </div>
         <DeckelHinweis text={hinweis} />
-        {data?.verdict?.trim() && <p className="mt-8 text-lg font-medium leading-relaxed">{data.verdict}</p>}
+        {data?.verdict?.trim() && <p className="mt-5 text-lg font-medium leading-relaxed">{data.verdict}</p>}
         {(pros.length > 0 || cons.length > 0) && (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
             {pros.length > 0 && (
-              <div className="rounded-2xl bg-good-soft p-4">
+              <div className="rounded-xl bg-good-soft p-4">
                 <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-good">Pro</h3>
                 <ul className="space-y-2">
                   {pros.map((p) => (
@@ -63,7 +78,7 @@ export function VerdictPanel({ data, showWarning = false, bars, capNote, safetyW
               </div>
             )}
             {cons.length > 0 && (
-              <div className="rounded-2xl bg-bad-soft p-4">
+              <div className="rounded-xl bg-bad-soft p-4">
                 <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-bad">Contra</h3>
                 <ul className="space-y-2">
                   {cons.map((p) => (

@@ -309,6 +309,7 @@ export default async function ReviewPage({ params }: PageProps<"/[kategorie]/[sl
               data={{ ...scores, totalScore: r.totalScore, methodikVersion: r.methodikVersion, verdict: r.verdict, pros: r.pros, cons: consWithClaims(r.cons, claims), updatedAt: r.updatedAt }}
               bars={efInput && efResult ? efBars(efInput, efResult) : undefined}
               capNote={efResult ? capNote(efResult) || undefined : undefined}
+              grundlage={{ testedAt, author: <AuthorCredit slug={r.authorSlug} />, quellenHref: tocItems.find((t) => /quellen/i.test(t.text))?.id ? `#${tocItems.find((t) => /quellen/i.test(t.text))!.id}` : null }}
             />
           </div>
 
@@ -321,17 +322,22 @@ export default async function ReviewPage({ params }: PageProps<"/[kategorie]/[sl
             <p className="mt-6 rounded-2xl bg-bg-soft p-4 text-sm text-muted">Unterstrichene Begriffe sind im <Link href="/lexikon" className="font-semibold text-brand underline">Futter-Lexikon</Link> bzw. im <Link href="/glossar" className="font-semibold text-brand underline">Glossar</Link> erklärt. Der farbige Punkt zeigt die Bedenklichkeits-Ampel.</p>
           </div>
 
-          <section id="fazit-test" aria-labelledby="fazit-h" className="mt-10 scroll-mt-28 rounded-3xl border border-border bg-bg-soft p-5 md:p-8">
+          <section id="fazit-test" aria-labelledby="fazit-h" className="mt-10 scroll-mt-28 rounded-2xl border border-border bg-bg-soft p-5 md:p-6">
             <h2 id="fazit-h" className="text-2xl font-extrabold">{seoFazitHeading(seoInput.name, testedAt)}</h2>
             <div className="prose-fp mt-3">
               <p><strong>{directAnswer(seoInput)}</strong></p>
               <div className="fp-box fp-kurz space-y-3 rounded-3xl border-2 border-brand bg-brand-soft p-5">
                 <p className="font-extrabold">📌 Kurz gesagt</p>
                 <ul>{kurzGesagt(seoInput).map((t) => <li key={t}>{t}</li>)}</ul>
-                {amazonUrl ? <AmazonPriceCta url={amazonUrl} rot={rotCta} /> : null}
               </div>
               {hasConclusion ? <div dangerouslySetInnerHTML={{ __html: conclusion }} /> : r.verdict?.trim() ? <p>{r.verdict.trim()}</p> : null}
             </div>
+            {amazonUrl ? (
+              <div className="mt-5 rounded-xl border border-border bg-surface p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">Kaufhinweis · Werbung, kein Teil der Bewertung</p>
+                <AmazonPriceCta url={amazonUrl} rot={rotCta} />
+              </div>
+            ) : null}
           </section>
 
           {comparison && (

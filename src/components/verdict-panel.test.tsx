@@ -59,3 +59,24 @@ describe("Fazit-Box", () => {
     expect(html).toContain(note);
   });
 });
+
+describe("Prüfgrundlage: Methodik-Zeile", () => {
+  const g = { testedAt: "2026-12-05T10:00:00.000Z", author: "Redaktion" };
+  const zeile = (v: string | null | undefined) => renderToStaticMarkup(<VerdictPanel data={{ ...base, methodikVersion: v }} grundlage={g} />).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  it("leer oder fehlend: neutral, keine Versionsnummer", () => {
+    for (const v of ["", null, undefined]) {
+      const t = zeile(v);
+      expect(t).toContain("Bewertung nach unserer Methodik");
+      expect(t).not.toMatch(/Methodik Version/);
+    }
+  });
+  it("ausdrücklich 1 oder 2: genau diese Version", () => {
+    expect(zeile("1")).toContain("Bewertung nach Methodik Version 1");
+    expect(zeile("2")).toContain("Bewertung nach Methodik Version 2");
+  });
+  it("ändert Punktzahl und Note nicht", () => {
+    const a = renderToStaticMarkup(<VerdictPanel data={{ ...base, methodikVersion: "" }} grundlage={g} />);
+    const b = renderToStaticMarkup(<VerdictPanel data={{ ...base, methodikVersion: "2" }} grundlage={g} />);
+    expect(a.replace(/unserer Methodik|Methodik Version 2/, "X")).toBe(b.replace(/unserer Methodik|Methodik Version 2/, "X"));
+  });
+});
