@@ -15,6 +15,9 @@ import { fail, guard, ok, revalidateAdmin } from "@/lib/admin/guard";
 import { canonicalBrand, getBrands } from "@/lib/admin/brands";
 import type { Prisma } from "@/generated/prisma/client";
 import { TESTVORLAGE_V2, parseLayoutData, pruefeVorVeroeffentlichung, summeKriterien, type LayoutData } from "@/components/testvorlage-v2/schema";
+import { reviewPath } from "@/lib/urls";
+import { contentSaveChanges, isPubliclyLive } from "@/lib/indexnow";
+import { notifyIndexNow } from "@/lib/indexnow-notify";
 
 export async function saveReview(id: string | null, _prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const denied = await guard();
@@ -42,10 +45,10 @@ export async function saveReview(id: string | null, _prev: ActionResult | null, 
   if (!parsed.success) return fail("Bitte die markierten Felder korrigieren.", toFieldErrors(parsed.error));
   const v = parsed.data;
 
-  const existing = id ? await prisma.review.findUnique({ where: { id }, select: { id: true, slug: true, status: true, publishedAt: true } }) : null;
+  const existing = id ? await prisma.review.findUnique({ where: { id }, select: { id: true, slug: true, status: true, publishedAt: true, category: { select: { slug: true } } } }) : null;
   if (id && !existing) return fail("Dieser Test existiert nicht mehr.");
 
-  const category = await prisma.category.findUnique({ where: { id: v.categoryId }, select: { id: true, animal: true } });
+  const category = await prisma.category.findUnique({ where: { id: v.categoryId }, select: { id: true, animal: true, slug: true } });
   if (!category) return fail("Bitte eine gültige Kategorie wählen.", { categoryId: "Kategorie nicht gefunden." });
 
   const bewertungsart: "ALLEINFUTTER" | "ERGAENZUNGSFUTTER" = formData.get("bewertungsart") === "ERGAENZUNGSFUTTER" ? "ERGAENZUNGSFUTTER" : "ALLEINFUTTER";
@@ -208,6 +211,19 @@ export async function saveReview(id: string | null, _prev: ActionResult | null, 
 
   revalidateContent("review", [existing?.slug, v.slug]);
   revalidateAdmin();
+  // IndexNow: nur nach erfolgreichem Speichern, nur tatsächlich öffentliche Änderungen; kanonische URL /{kategorie}/{slug}
+  {
+    const before = existing ? { path: reviewPath({ slug: existing.slug, category: existing.category }), live: isPubliclyLive(existing.status, existing.publishedAt) } : null;
+    const after = { path: reviewPath({ slug: v.slug, category }), live: isPubliclyLive(pub.status, pub.publishedAt) };
+    const changes = contentSaveChanges(before, after);
+    if (changes.length) {
+      // Übersichtsseiten, die den Test listen, ändern sich mit
+      changes.push({ url: "/tests", change: "updated" });
+      if (after.live) changes.push({ url: "/" + category.slug, change: "updated" });
+      if (before?.live && existing) changes.push({ url: "/" + existing.category.slug, change: "updated" });
+    }
+    notifyIndexNow(changes);
+  }
 
   if (!existing) redirect(`/admin/tests/${savedId}?neu=1`);
 
@@ -218,11 +234,19 @@ export async function saveReview(id: string | null, _prev: ActionResult | null, 
 
 export async function deleteReview(id: string) {
   await requireAdmin();
-  const review = await prisma.review.findUnique({ where: { id }, select: { slug: true } });
+  const review = await prisma.review.findUnique({ where: { id }, select: { slug: true, status: true, publishedAt: true, category: { select: { slug: true } } } });
   if (!review) return { ok: false, message: "Test nicht gefunden." };
   const path = contentPath("tests", review.slug);
   await prisma.$transaction([prisma.redirect.deleteMany({ where: { toPath: path } }), prisma.review.delete({ where: { id } })]);
   revalidateContent("review", [review.slug]);
   revalidateAdmin();
+  // IndexNow: ausdrücklich gelöschter Test, nur wenn er öffentlich war
+  if (isPubliclyLive(review.status, review.publishedAt)) {
+    notifyIndexNow([
+      { url: reviewPath({ slug: review.slug, category: review.category }), change: "deleted" },
+      { url: "/tests", change: "updated" },
+      { url: "/" + review.category.slug, change: "updated" },
+    ]);
+  }
   redirect("/admin/tests?geloescht=1");
 }
