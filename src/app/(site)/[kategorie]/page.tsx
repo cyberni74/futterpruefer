@@ -7,10 +7,13 @@ import { parseFilters } from "@/lib/filters";
 import Link from "next/link";
 import { FpImage } from "@/components/fp-image";
 import { prisma } from "@/lib/db";
-import { blogCardSelect, getCategories, getCategory, getErgaenzungsfutterHundReviews, publishedWhere } from "@/lib/queries";
+import { blogCardSelect, getCategories, getCategory, getHubCounts, getErgaenzungsfutterHundReviews, publishedWhere } from "@/lib/queries";
 import { purposeForReview, reviewToComparisonRow, type HubPurposeId } from "@/lib/comparison-table";
-import { EF_HUB_DESCRIPTION, EF_HUB_TITLE } from "@/lib/ergaenzungsfutter-hub";
+import { EF_HUB_TITLE } from "@/lib/ergaenzungsfutter-hub";
 import { trimMetaDescription } from "@/lib/seo";
+import { HubIntro } from "@/components/hub-intro";
+import { HubRechnerLinks } from "@/components/hub-rechner-links";
+import { categoryCopy, ergHundCopy } from "@/lib/hub-copy";
 import { DEFAULT_OG_IMAGE, SITE, pageAlternates } from "@/lib/site";
 
 const EF_HUND = "ergaenzungsfuttermittel-hund";
@@ -30,8 +33,10 @@ export async function generateMetadata({ params }: PageProps<"/[kategorie]">): P
   const cat = await getCategory((await params).kategorie);
   if (!cat) return {};
   const isEfHund = cat.slug === EF_HUND;
-  const title = isEfHund ? EF_HUB_TITLE : `${cat.name} im Test`;
-  const description = isEfHund ? EF_HUB_DESCRIPTION : trimMetaDescription(cat.description);
+  const counts = await getHubCounts();
+  const copy = categoryCopy(cat.slug, counts);
+  const title = isEfHund ? EF_HUB_TITLE : (copy?.title ?? `${cat.name} im Test`);
+  const description = isEfHund ? ergHundCopy(counts.ergHund).description : (copy?.description ?? trimMetaDescription(cat.description));
   return {
     title,
     description,
@@ -81,20 +86,23 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   if (!cat) notFound();
   const listing = <ReviewListing basePath={`/${cat.slug}`} filters={parseFilters(sp)} categoryId={cat.id} />;
   if (cat.slug === EF_HUND) {
-    const groups = await efHubGroups();
+    const [groups, counts] = await Promise.all([efHubGroups(), getHubCounts()]);
+    const ef = ergHundCopy(counts.ergHund);
     return (
       <div className="mx-auto max-w-6xl px-4">
         <Breadcrumbs items={[{ label: "Tests", href: "/tests" }, { label: cat.name, href: `/${cat.slug}` }]} />
-        <ErgaenzungsfutterHub groups={groups} listing={listing} />
+        <ErgaenzungsfutterHub groups={groups} listing={listing} h1={ef.h1} overviewExtra={ef.overviewExtra} />
       </div>
     );
   }
-  const featured = await getFeaturedPost(cat.slug);
+  const [featured, counts] = await Promise.all([getFeaturedPost(cat.slug), getHubCounts()]);
+  const copy = categoryCopy(cat.slug, counts);
   return (
     <div className="mx-auto max-w-6xl px-4">
       <Breadcrumbs items={[{ label: "Tests", href: "/tests" }, { label: cat.name, href: `/${cat.slug}` }]} />
-      <h1 className="mt-4 text-3xl font-extrabold md:text-5xl">{cat.name}</h1>
-      <p className="mb-8 mt-3 max-w-2xl text-lg text-muted">{cat.description}</p>
+      <h1 className="mt-4 text-3xl font-extrabold md:text-5xl">{copy?.h1 ?? cat.name}</h1>
+      {copy ? <HubIntro paragraphs={copy.intro} /> : <p className="mb-8 mt-3 max-w-2xl text-lg text-muted">{cat.description}</p>}
+      <HubRechnerLinks scope={cat.slug.endsWith("-hund") ? "hund" : cat.slug.endsWith("-katze") ? "katze" : "alle"} />
       {featured && (
         <Link href={`/blog/${featured.slug}`} className="group mb-10 flex items-center gap-4 rounded-2xl border-2 border-brand bg-brand-soft p-3 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift motion-reduce:hover:translate-y-0 sm:gap-5 sm:p-4">
           <span className="relative block aspect-[16/9] w-28 shrink-0 overflow-hidden rounded-xl bg-bg-soft sm:w-48">

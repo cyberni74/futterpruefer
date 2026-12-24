@@ -21,9 +21,13 @@ import "@/styles/vergleichstest.css";
 export function ErgaenzungsfutterHub({
   groups,
   listing,
+  h1,
+  overviewExtra,
 }: {
   groups: Partial<Record<HubPurposeId, ComparisonTableRow[]>>;
   listing: ReactNode;
+  h1?: string;
+  overviewExtra?: string;
 }) {
   const purposes = purposesWithRows(groups);
   const itemList = hubItemListJsonLd(purposes.flatMap((p) => p.rows.map((row) => ({ name: row.name, href: row.href }))));
@@ -33,7 +37,7 @@ export function ErgaenzungsfutterHub({
       {itemList ? <JsonLd data={itemList} /> : null}
       {faq ? <JsonLd data={faq} /> : null}
       <header className="max-w-3xl">
-        <h1 className="mt-4 text-3xl font-extrabold md:text-5xl">{EF_HUB_H1}</h1>
+        <h1 className="mt-4 text-3xl font-extrabold md:text-5xl">{h1 ?? EF_HUB_H1}</h1>
         <p className="mt-3 text-sm text-muted">
           Von <AuthorCredit /> · Aktualisiert:{" "}
           <time dateTime={EF_HUB_UPDATED_ISO}>{EF_HUB_UPDATED_LABEL}</time>
@@ -62,6 +66,7 @@ export function ErgaenzungsfutterHub({
             <strong>Ergänzungsfuttermittel</strong> nach der Verordnung (EG) Nr. 767/2009 deckt den täglichen Bedarf allein
             nicht; es gehört zu einer Ration dazu. Ein <strong>Alleinfuttermittel</strong> soll sie allein tragen.
           </p>
+          {overviewExtra ? <p>{overviewExtra}</p> : null}
           <p>
             Deshalb sortieren wir unsere Tests nach Zweck – Gelenke, Öl und Fell, Kotfressen, Verdauung, Zähne, Unruhe,
             Snacks. In jeder Tabelle stehen nur veröffentlichte Testergebnisse: Punkte, Ampel, Note nach dem Schlüssel von
