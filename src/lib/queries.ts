@@ -272,3 +272,27 @@ export async function getPreviousPost(postId: string) {
   const prevId = ids[(i + 1) % ids.length].id;
   return prisma.blogPost.findUnique({ where: { id: prevId }, select: blogCardSelect });
 }
+
+/**
+ * Zahlen für die Hub-Texte. Gleiche Quelle wie die sichtbaren Zähler: veröffentlichte Tests je Kategorie
+ * (wie „N Tests gefunden“ ohne Filter) und veröffentlichte Beiträge (wie die Blog-Liste, die bis 100 Einträge zeigt).
+ */
+export const getHubCounts = cache(async function getHubCounts() {
+  const [cats, tests, posts] = await Promise.all([
+    prisma.category.findMany({ select: { id: true, slug: true } }),
+    prisma.review.groupBy({ by: ["categoryId"], where: publishedWhere(), _count: { _all: true } }),
+    prisma.blogPost.count({ where: publishedWhere() }),
+  ]);
+  const per = (slug: string) => {
+    const id = cats.find((c) => c.slug === slug)?.id;
+    return tests.find((r) => r.categoryId === id)?._count._all ?? 0;
+  };
+  return {
+    alleinHund: per("alleinfuttermittel-hund"),
+    alleinKatze: per("alleinfuttermittel-katze"),
+    ergHund: per("ergaenzungsfuttermittel-hund"),
+    ergKatze: per("ergaenzungsfuttermittel-katze"),
+    tests: tests.reduce((s, r) => s + r._count._all, 0),
+    posts,
+  };
+});
