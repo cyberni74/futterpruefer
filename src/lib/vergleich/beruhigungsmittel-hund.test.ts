@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { FAQ, META_DESCRIPTION, META_TITLE, PACKUNGEN, PATH, PRODUKTE, QUELLEN, WIRKSTOFFE_20KG, noteFuerPunkte } from "./beruhigungsmittel-hund";
+import { FAQ, META_DESCRIPTION, META_TITLE, PACKUNGEN, PATH, PREIS_HINWEIS, PRODUKTE, QUELLEN, WIRKSTOFFE_20KG, noteFuerPunkte } from "./beruhigungsmittel-hund";
 import { sitemapEntries } from "../sitemap-entries";
 
 const root = process.cwd();
@@ -119,17 +119,13 @@ describe("Vergleich Beruhigungsmittel Hund: Vorgaben", () => {
   it("Wirkdauer-Aussagen sind Herstelleraussagen", () => {
     expect(page).toContain("sind Herstelleraussagen und keine erwiesene Wirkdauer");
   });
-  it("privater Wohnort kommt in keiner der drei Dateien vor (Ortsname, PLZ, Lieferangabe)", () => {
-    const ort = ["Inger", "sheim"].join("");
-    const plz = ["743", "79"].join("");
-    const lief = ["Liefer", "ort"].join("");
-    const testSrc = readFileSync(path.join(root, "src/lib/vergleich/beruhigungsmittel-hund.test.ts"), "utf8").replace(/\["[^"]*", "[^"]*"\]\.join\(""\)/g, "");
-    for (const [name, src] of [["page", page], ["data", data], ["test", testSrc]] as const) {
-      expect(src.includes(ort), `${name}: Ort`).toBe(false);
-      expect(src.includes(plz), `${name}: PLZ`).toBe(false);
-      expect(src.includes(lief), `${name}: Lieferangabe`).toBe(false);
+  it("keine privaten Orts-/PLZ-Angaben (generisch); Preisstand nennt Deutschland", () => {
+    for (const [name, src] of [["page", page], ["data", data]] as const) {
+      expect(src, name).not.toMatch(/lieferort|wohnort|\bplz\b/i);
+      expect(src, name).not.toMatch(/\b\d{5}\s+[A-ZÄÖÜ][a-zäöüß-]+/);
     }
     expect(data).toContain("Amazon.de Deutschland");
+    expect(PREIS_HINWEIS).toContain("Amazon.de Deutschland");
   });
   it("Vergleichstest-Layout: Bausteine, Tachos, Kriterien-Balken, Akkordeons, CSS", () => {
     expect(page).toContain('import "@/styles/vergleichstest.css"');

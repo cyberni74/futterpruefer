@@ -13,3 +13,6 @@
 .prose-fp ul.vt-reasons { list-style: none; padding: 0; font-size: .93rem; line-height: 1.55; }
 .prose-fp ul.vt-reasons li + li { margin-top: .5rem; }
 .prose-fp .vt-hero-note { font-size: .8rem; }
+.prose-fp .vt-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; margin: .6rem 0; }
+.prose-fp .vt-scroll:focus-visible { outline: 2px solid var(--brand, #0b5d4f); outline-offset: 2px; }
+.prose-fp .vt-scroll > table { min-width: 100%; width: max-content; }

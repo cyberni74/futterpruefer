@@ -173,7 +173,7 @@ export default function BeruhigungsmittelHundPage() {
             {PRODUKTE.map((p) => (
               <a key={p.slug} href={`#${p.slug}`} className="vt-gauge-card vt-schlecht">
                 <span className="vt-gauge-place">Vorläufig{p.unbestaetigt ? " · unbestätigt" : ""}</span>
-                <span className="fp-gauge fp-gauge-live"><ScoreRing score={p.summe} size={140} compact /></span>
+                <span className="fp-gauge fp-gauge-live"><ScoreRing score={p.summe} size={140} compact ariaLabel={`Vorläufige Gesamtwertung: ${p.summe} von 100 Punkten – Ampel Rot${p.unbestaetigt ? " – unbestätigt" : ""}`} /></span>
                 <span className="vt-gauge-name">{p.kurz}</span>
                 <span className="vt-ampel vt-ampel-schlecht">Rot · Note {p.note}</span>
                 <span className="vt-gauge-more">Zur Produktkarte ↓</span>
@@ -354,6 +354,7 @@ export default function BeruhigungsmittelHundPage() {
             <details className="vt-acc">
               <summary>Vorläufige Punktetabelle (alphabetisch, keine Rangfolge)</summary>
               <p>Alle drei Produkte nach derselben aktuellen 5-Kriterien-Ergänzungsfutter-Methodik. {PREIS_HINWEIS}</p>
+              <div className="vt-scroll" tabIndex={0} role="region" aria-label="Tabelle, horizontal scrollbar">
               <table>
                 <thead><tr><th>Status</th><th>Produkt (ASIN)</th><th>Auswahl /20</th><th>Dosierung /30</th><th>Werbung /20</th><th>Träger /15</th><th>Transparenz /15</th><th>Summe</th><th>Deckel</th><th>Vorläufig</th><th>Ampel</th><th>Note</th><th>Affiliate</th></tr></thead>
                 <tbody>
@@ -365,12 +366,14 @@ export default function BeruhigungsmittelHundPage() {
                   })}
                 </tbody>
               </table>
+              </div>
               <p>Alphabetisch nach Marke, keine Rangfolge. Die Wertungen sind vorläufig und kein endgültiges Gesamtergebnis.</p>
               <p>Notenberechnung (linear zwischen den Ankern 51 = 4,0 und 34 = 5,0): 40 → 4,65 → 4,6 · 45 → 4,35 → 4,4 · 35 → 4,94 → 4,9.</p>
             </details>
             <details className="vt-acc">
               <summary>Tagesdosis, Tageskosten und Reichweite</summary>
               <p>Eigene Berechnung nach Hersteller-Fütterungsempfehlung (Amazon.de Deutschland, {STAND}).</p>
+              <div className="vt-scroll" tabIndex={0} role="region" aria-label="Tabelle, horizontal scrollbar">
               <table>
                 <thead><tr><th>Produkt</th><th>10 kg</th><th>20 kg</th><th>30 kg</th><th>40 kg</th></tr></thead>
                 <tbody>
@@ -379,6 +382,7 @@ export default function BeruhigungsmittelHundPage() {
                   <tr><td>Tierliebhaber Chillout Drops</td><td>{tier.tagesdosis.kg10}</td><td>{tier.tagesdosis.kg20}</td><td>{tier.tagesdosis.kg30}</td><td>{tier.tagesdosis.kg40}</td></tr>
                 </tbody>
               </table>
+              </div>
               <p>Einordnung: Die Tageskosten hängen von Stückzahl und Fütterungsempfehlung ab. Bei DOG1 ist die Packungsprüfung (Nettomasse 280 g auf dem Etikett) noch offen; bei mammaly weichen 350 g (Hersteller, DLG-Bescheid) und 325 g (Amazon-Grundpreis) ab, was Stückzahl, Tageskosten und Reichweite aber nicht verändert. Die Kosten sagen nichts über eine Wirkung aus.</p>
               <p><strong>Alle drei vorläufig Rot.</strong> Deshalb gibt es keinen Affiliate-Link und keinen Affiliate-Tag.</p>
             </details>
@@ -394,6 +398,7 @@ export default function BeruhigungsmittelHundPage() {
             </details>
             <details className="vt-acc">
               <summary>Wirkstoffmengen pro Tag (20-kg-Hund, laut DOG1-Update-Dossier)</summary>
+              <div className="vt-scroll" tabIndex={0} role="region" aria-label="Tabelle, horizontal scrollbar">
               <table>
                 <thead><tr><th>Bestandteil</th><th>DOG1 Relax Snack (4 Snacks, 8 g)</th><th>mammaly Relax Time (4 Snacks)</th><th>Tierliebhaber Chillout Drops (6 Drops)</th></tr></thead>
                 <tbody>
@@ -402,6 +407,7 @@ export default function BeruhigungsmittelHundPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </details>
           </section>
 
