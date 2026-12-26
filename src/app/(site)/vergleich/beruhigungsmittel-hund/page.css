@@ -1,0 +1,15 @@
+/* Seitenlokal: Tabellen am Handy als Karten (Label aus data-label), Abstände der Aufklapper im Detail-Kasten. */
+@media (max-width: 39.99rem) {
+  .prose-fp table.vt-table.vt-stack, .prose-fp table.vt-table.vt-stack tbody { display: block; }
+  .prose-fp table.vt-table.vt-stack thead { display: none; }
+  .prose-fp table.vt-table.vt-stack tr { display: block; padding: .7rem .5rem; border-bottom: 1px solid var(--border); }
+  .prose-fp table.vt-table.vt-stack tr:last-child { border-bottom: 0; }
+  .prose-fp table.vt-table.vt-stack td { display: flex; justify-content: space-between; gap: .75rem; padding: .15rem 0 !important; border: 0 !important; text-align: right; }
+  .prose-fp table.vt-table.vt-stack td::before { content: attr(data-label); color: var(--fg-muted); font-weight: 600; text-align: left; }
+  .prose-fp table.vt-table.vt-stack td.vt-c-name { display: block; text-align: left; font-weight: 800; }
+  .prose-fp table.vt-table.vt-stack td.vt-c-name::before { content: none; }
+}
+.prose-fp .vt-detail > details.vt-acc + details.vt-acc, .prose-fp .vt-sources > details.vt-acc + details.vt-acc { margin-top: .6rem; }
+.prose-fp ul.vt-reasons { list-style: none; padding: 0; font-size: .93rem; line-height: 1.55; }
+.prose-fp ul.vt-reasons li + li { margin-top: .5rem; }
+.prose-fp .vt-hero-note { font-size: .8rem; }

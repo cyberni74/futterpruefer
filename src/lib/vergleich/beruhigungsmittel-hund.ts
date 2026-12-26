@@ -7,7 +7,7 @@
 export const PATH = "/vergleich/beruhigungsmittel-hund";
 export const STAND = "26.12.2026";
 export const PUBLISHED_ISO = "2026-12-26";
-export const PREIS_HINWEIS = `Preise: Stand ${STAND}, Amazon.de, Lieferort 74379 Ingersheim, Momentaufnahme ohne Gewähr. Tageskosten: eigene Berechnung nach Hersteller-Fütterungsempfehlung.`;
+export const PREIS_HINWEIS = `Preise: Stand ${STAND}, Amazon.de Deutschland, Momentaufnahme ohne Gewähr. Tageskosten: eigene Berechnung nach Hersteller-Fütterungsempfehlung.`;
 export const KEINE_RANGFOLGE = "Alphabetisch nach Marke, keine Rangfolge. Die Wertungen sind vorläufig und kein endgültiges Gesamtergebnis.";
 
 export const META_TITLE = "Beruhigungsmittel für Hunde im Test: 3 Snacks im Vergleich";
@@ -26,6 +26,8 @@ export type Produkt = {
   statusLang: string;
   unbestaetigt: boolean;
   name: string;
+  /** Überschrift der Produktkarte. */
+  titel: string;
   kurz: string;
   marke: string;
   asin: string;
@@ -50,6 +52,7 @@ export const PRODUKTE: Produkt[] = [
     statusLang: "vorläufig, unbestätigt (flaches Rück-/Seitenetikettfoto mit Barcode/EAN fehlt online)",
     unbestaetigt: true,
     name: "DOG1 Relax Snack, 280 g",
+    titel: "DOG1 Relax Snack: Ashwagandha, Vitalpilze und eine Grafik mit Krankheitsbezug",
     kurz: "DOG1 Relax Snack",
     marke: "DOG1",
     asin: "B0FXMYKN1H",
@@ -81,6 +84,7 @@ export const PRODUKTE: Produkt[] = [
     statusLang: "vorläufig",
     unbestaetigt: false,
     name: "mammaly Relax Time, 120 Snacks",
+    titel: "mammaly Relax Time: Vollständige Deklaration, aber Baldrian als Randnotiz",
     kurz: "mammaly Relax Time",
     marke: "mammaly",
     asin: "B09YCYN89Y",
@@ -111,6 +115,7 @@ export const PRODUKTE: Produkt[] = [
     statusLang: "vorläufig, unbestätigt (Packungsabgleich zu „40.000 mg“ ohne „/kg“ offen)",
     unbestaetigt: true,
     name: "Tierliebhaber Chillout Drops, 350 g",
+    titel: "Tierliebhaber Chillout Drops: Viele Kräuter, große Worte",
     kurz: "Tierliebhaber Chillout Drops",
     marke: "Tierliebhaber",
     asin: "B0BXB66DTY",

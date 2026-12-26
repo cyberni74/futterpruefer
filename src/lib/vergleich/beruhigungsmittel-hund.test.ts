@@ -119,4 +119,35 @@ describe("Vergleich Beruhigungsmittel Hund: Vorgaben", () => {
   it("Wirkdauer-Aussagen sind Herstelleraussagen", () => {
     expect(page).toContain("sind Herstelleraussagen und keine erwiesene Wirkdauer");
   });
+  it("privater Wohnort kommt in keiner der drei Dateien vor (Ortsname, PLZ, Lieferangabe)", () => {
+    const ort = ["Inger", "sheim"].join("");
+    const plz = ["743", "79"].join("");
+    const lief = ["Liefer", "ort"].join("");
+    const testSrc = readFileSync(path.join(root, "src/lib/vergleich/beruhigungsmittel-hund.test.ts"), "utf8").replace(/\["[^"]*", "[^"]*"\]\.join\(""\)/g, "");
+    for (const [name, src] of [["page", page], ["data", data], ["test", testSrc]] as const) {
+      expect(src.includes(ort), `${name}: Ort`).toBe(false);
+      expect(src.includes(plz), `${name}: PLZ`).toBe(false);
+      expect(src.includes(lief), `${name}: Lieferangabe`).toBe(false);
+    }
+    expect(data).toContain("Amazon.de Deutschland");
+  });
+  it("Vergleichstest-Layout: Bausteine, Tachos, Kriterien-Balken, Akkordeons, CSS", () => {
+    expect(page).toContain('import "@/styles/vergleichstest.css"');
+    expect(page).toMatch(/import \{ ScoreRing \} from "@\/components\/score-ring"/);
+    expect(page).toMatch(/import \{ CriteriaBars[^}]*\} from "@\/components\/criteria-bars"/);
+    expect(page).toMatch(/import \{ Reveal \} from "@\/components\/reveal"/);
+    for (const c of ["fp-box vt-verdict", "vt-gauges", "vt-gauge-card vt-schlecht", "vt-ampel vt-ampel-schlecht", "fp-box vt-table-box", "table className=\"vt-table", "fp-box vt-method", "fp-box vt-card vt-schlecht", "vt-card-head", "vt-card-meta", "vt-facts", "vt-procon", "vt-pro", "vt-con", "fp-box vt-merk", "fp-box vt-warn", "fp-box vt-fazit", "fp-box vt-detail", "fp-box vt-faq", "fp-box vt-sources", "details className=\"vt-acc\""]) expect(page, c).toContain(c);
+    expect(page).toContain("<ScoreRing score={p.summe}");
+    expect(page).toContain("<CriteriaBars");
+    expect(page).not.toMatch(/vt-podium|vt-pod\b|vt-card-top|Medaille|Podium/i);
+    expect(page).not.toMatch(/vt-gauge-place">\s*\{?\s*(Platz|\d)/);
+  });
+  it("Balken: fünf Kriterien mit Maxima 20/30/20/15/15, Summe je Produkt stimmt", () => {
+    for (const p of PRODUKTE) {
+      const k = p.kriterien;
+      const v = [k[0].punkte, k[1].punkte, k[2].punkte, k[3].punkte, k[4].punkte + k[5].punkte];
+      expect(v.reduce((a, b) => a + b, 0), p.kurz).toBe(p.summe);
+    }
+    for (const t of ["Auswahl der Wirkstoffe", "Dosierung", "Werbeaussagen", "Trägerqualität", "Transparenz"]) expect(page).toContain(`label: "${t}"`);
+  });
 });
