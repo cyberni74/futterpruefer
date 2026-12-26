@@ -73,7 +73,11 @@ const nextConfig: NextConfig = {
     return rules;
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Redaktionelle Vorschau: bis zur Freigabe nicht indexieren (zusätzlich robots-Meta und nicht in der Sitemap).
+      { source: "/vergleich/beruhigungsmittel-hund", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    ];
   },
   turbopack: {
     rules: {
