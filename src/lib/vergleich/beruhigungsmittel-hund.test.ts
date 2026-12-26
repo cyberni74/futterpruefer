@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { FAQ, META_DESCRIPTION, META_TITLE, PATH, PRODUKTE, QUELLEN, WIRKSTOFFE_20KG, noteFuerPunkte } from "./beruhigungsmittel-hund";
+import { FAQ, META_DESCRIPTION, META_TITLE, PATH, PRODUKTE, QUELLEN, UNBESTAETIGT, WIRKSTOFFE_20KG, noteFuerPunkte } from "./beruhigungsmittel-hund";
 import { sitemapEntries } from "../sitemap-entries";
 
 const root = process.cwd();
@@ -17,18 +17,25 @@ describe("Vergleich Beruhigungsmittel Hund: Zahlen", () => {
       for (const k of p.kriterien) expect(k.punkte).toBeLessThanOrEqual(k.max);
       expect(p.ampel).toBe("Rot");
     }
-    expect(PRODUKTE.map((p) => p.summe)).toEqual([45, 43, 35]);
-    expect(PRODUKTE.map((p) => p.platz)).toEqual([1, 2, 3]);
+    expect(PRODUKTE.map((p) => p.summe)).toEqual([43, 45, 35]);
+  });
+  it("keine Rangfolge: alphabetisch nach Marke, kein Rangfeld, ADAPTIL unbestätigt", () => {
+    expect(PRODUKTE.map((p) => p.marke)).toEqual(["ADAPTIL", "mammaly", "Tierliebhaber"]);
+    for (const p of PRODUKTE) expect(Object.keys(p)).not.toContain("platz");
+    expect(PRODUKTE.map((p) => p.unbestaetigt)).toEqual([true, false, false]);
+    expect(PRODUKTE[0].status).toBe(UNBESTAETIGT);
+    expect(UNBESTAETIGT).toBe("unbestätigt (Originaletikett, EAN und Nettomasse fehlen)");
+    expect(PRODUKTE[0].asin).toBe("B0HJHF7PZS");
   });
   it("Noten folgen der Formel (51 = 4,0, 34 = 5,0)", () => {
     for (const p of PRODUKTE) expect(noteFuerPunkte(p.summe), p.kurz).toBe(p.note);
   });
   it("Tageskosten folgen aus Preis und Fütterungstabelle", () => {
-    const [m, a, t] = PRODUKTE;
+    const [a, m, t] = PRODUKTE;
     expect([2, 4, 8].map((n) => eur((37.99 / 120) * n))).toEqual([m.eurTag.kg10, m.eurTag.kg20, m.eurTag.kg30]);
     expect([1, 2, 2].map((n) => eur((24.99 / 30) * n))).toEqual([a.eurTag.kg10, a.eurTag.kg20, a.eurTag.kg30]);
     expect([4, 6, 8].map((n) => eur((23.9 / 160) * n))).toEqual([t.eurTag.kg10, t.eurTag.kg20, t.eurTag.kg30]);
-    expect([m, a, t].map((p) => p.dosis.map((d) => d.eurTag))).toEqual([[m.eurTag.kg10, m.eurTag.kg20, m.eurTag.kg30], [a.eurTag.kg10, a.eurTag.kg20, a.eurTag.kg30], [t.eurTag.kg10, t.eurTag.kg20, t.eurTag.kg30]]);
+    for (const p of PRODUKTE) expect(p.dosis.map((d) => d.eurTag)).toEqual([p.eurTag.kg10, p.eurTag.kg20, p.eurTag.kg30]);
   });
   it("Wirkstoffmengen: Tryptophan je Tag aus mg/kg und Gramm je Tag", () => {
     // mammaly: 5,83 g/Tag (2 Snacks à 2,92 g) × 43,1 mg/g ≈ 251 mg; 4 Snacks ≈ 503 mg
@@ -83,5 +90,34 @@ describe("Vergleich Beruhigungsmittel Hund: Vorgaben", () => {
   });
   it("keine Punycode-Domain im Inhalt", () => {
     expect(page + data).not.toMatch(/xn--/i);
+  });
+  it("keine Rangfolge-Begriffe im Inhalt", () => {
+    for (const src of [page, data]) expect(src).not.toMatch(/Bestplatziert|bestplatziert|Platz [123]\b|Testsieger|Sieger|ItemListOrderDescending|position:/);
+    expect(page).toContain("ItemListUnordered");
+    expect(page).toContain("Eine Rangfolge leiten wir nicht ab");
+  });
+  it("ADAPTIL: dreifacher Widerspruch vollständig, Werte mit * gekennzeichnet", () => {
+    for (const t of ["Dreifacher Widerspruch bei ADAPTIL", "Deklaration:", "Nettomasse:", "Dosierung:", "5.880 mg/kg", "29.400 / 6.000 / 4.900 mg/kg", "„60.0 gramm“", "„Artikelgewicht 120 g“", "277,67 €/1 kg", "71F0+Kcp9BL", "G94020B", "kein bestätigtes Originaletikett"]) expect(page, t).toContain(t);
+    expect(page).toContain("stern(p,");
+    expect(data).toMatch(/Alle Werte dieser Tabelle: unbestätigt/);
+  });
+  it("Herstelleraussagen zu 30 Minuten / 4 Stunden / Langzeit sind keine erwiesene Wirkdauer", () => {
+    expect(page).toContain("Solche situationsbezogenen Aussagen zu 30 Minuten, Langzeitwirkung oder 4 Stunden sind Herstelleraussagen und keine erwiesene Wirkdauer.");
+    expect(page).toContain("ist eine Herstelleraussage zur Anwendung und keine erwiesene Wirkdauer");
+  });
+  it("Tageskosten-Satz wortgetreu", () => {
+    expect(page).toContain("Nach der Dosierung aus dem Amazon-Bild hat Tierliebhaber die niedrigsten Tageskosten (ADAPTIL-Dosierung unbestätigt)");
+    expect(page).not.toContain("Damit ist Tierliebhaber pro Tag am günstigsten");
+  });
+  it("FAQ: QA-2-Fassung, Rangfolge-Satz, ADAPTIL unbestätigt", () => {
+    expect(FAQ[0].question).toBe("Welches Ergebnis haben die Beruhigungsmittel für Hunde im Test?");
+    expect(FAQ[0].answer).toContain("Eine Rangfolge leiten wir nicht ab");
+    expect(FAQ[3].answer).toContain("ADAPTIL-Wert unbestätigt (Originaletikett, EAN und Nettomasse fehlen)");
+    expect(FAQ[5].answer).toContain("bleibt unverändert");
+  });
+  it("Quellenherkunft und C-1-Status stehen auf der Seite", () => {
+    expect(page).toContain("Quellenherkunft:");
+    expect(page).toContain("Es bestehen keine geschäftlichen Beziehungen zu Animagus GmbH (Tierliebhaber), mammaly oder Ceva (ADAPTIL)");
+    expect(QUELLEN.some((q) => q.text.includes("ARA-Live-Prüfung"))).toBe(true);
   });
 });
