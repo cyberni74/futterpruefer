@@ -16,4 +16,8 @@ describe("ScoreRing SSR", () => {
     expect(html).toContain(">Rot – keine Empfehlung</span>");
     expect(html).toContain('aria-label="Gesamtwertung: 45 von 100 Punkten – Rot – keine Empfehlung"');
   });
+  it("ariaLabel überschreibt das Standardlabel, ohne Prop bleibt es unverändert", () => {
+    const html = renderToStaticMarkup(<ScoreRing score={40} ariaLabel="Vorläufige Gesamtwertung: 40 von 100 Punkten – Ampel Rot – unbestätigt" />);
+    expect(html).toContain('aria-label="Vorläufige Gesamtwertung: 40 von 100 Punkten – Ampel Rot – unbestätigt"');
+  });
 });

@@ -3,7 +3,7 @@ import { MAX_TOTAL, RATING_LABEL, ratingFor } from "@/lib/scoring";
 const COLOR = { gut: "var(--good)", mittel: "var(--mid-fill)", schlecht: "var(--bad)" } as const;
 
 /** compact: kleiner Tacho ohne Bewertungs-Pille (z. B. Ergebnis-Raster im Vergleichstest). */
-export function ScoreRing({ score, size = 200, compact = false, methodikVersion }: { score: number; size?: number; compact?: boolean; methodikVersion?: string | null }) {
+export function ScoreRing({ score, size = 200, compact = false, methodikVersion, ariaLabel }: { score: number; size?: number; compact?: boolean; methodikVersion?: string | null; ariaLabel?: string }) {
   const value = Math.max(0, Math.min(MAX_TOTAL, score ?? 0));
   const rating = ratingFor(value, methodikVersion);
   const stroke = compact ? 12 : 14;
@@ -11,7 +11,7 @@ export function ScoreRing({ score, size = 200, compact = false, methodikVersion 
   const c = 2 * Math.PI * r;
   const offset = c - (value / MAX_TOTAL) * c;
   return (
-    <div className="relative inline-flex shrink-0" style={{ width: size, height: size }} role="img" aria-label={`Gesamtwertung: ${value} von ${MAX_TOTAL} Punkten – ${RATING_LABEL[rating]}`}>
+    <div className="relative inline-flex shrink-0" style={{ width: size, height: size }} role="img" aria-label={ariaLabel ?? `Gesamtwertung: ${value} von ${MAX_TOTAL} Punkten – ${RATING_LABEL[rating]}`}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--border)" strokeWidth={stroke} />
         <circle
