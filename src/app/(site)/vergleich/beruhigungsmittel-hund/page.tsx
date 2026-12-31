@@ -11,7 +11,7 @@ import { contentAuthor } from "@/lib/attribution";
 import { faqPageJsonLd } from "@/lib/faq-schema";
 import type { Scores } from "@/lib/scoring";
 import { DEFAULT_OG_IMAGE, SITE, absoluteUrl } from "@/lib/site";
-import { FAQ, H1, META_DESCRIPTION, META_TITLE, PATH, PREIS_HINWEIS, PRODUKTE, PUBLISHED_ISO, QUELLEN, STAND, WIRKSTOFFE_20KG, type Produkt } from "@/lib/vergleich/beruhigungsmittel-hund";
+import { DOG1_HAENDLER_ZUSAMMENSETZUNG, FAQ, H1, META_DESCRIPTION, META_TITLE, PATH, PREIS_HINWEIS, PRODUKTE, PUBLISHED_ISO, QUELLEN, STAND, WIRKSTOFFE_20KG, type Produkt } from "@/lib/vergleich/beruhigungsmittel-hund";
 import "@/styles/vergleichstest.css";
 import "./page.css";
 
@@ -205,7 +205,14 @@ export default function BeruhigungsmittelHundPage() {
             lead={<>DOG1 Relax Snack erreicht nach unserer rezepturbasierten Methodik vorläufig <strong>40 von 100 Punkten</strong>, Ampel Rot, Note 4,6 · mangelhaft. Die Einordnung ist unbestätigt, weil online kein flaches Rück- oder Seitenetikettfoto der Dose mit Barcode/EAN und kein DLG-Prüfbescheid vorliegen. ASIN B0FXMYKN1H, 280 g (140 Snacks à 2 g), 29,95 € auf Amazon.de Deutschland (29,90 € auf getdog1.de; Stand {STAND}).</>}
             facts={
               <>
-                <p><strong>Zusammensetzung (getdog1.de, wortgleich auf 5 Kanälen, {STAND}):</strong> <Link href="/lexikon/suesskartoffel">Süßkartoffeln</Link>, Pflanzenglycerin, Hermetia-Larvenmehl (<Link href="/blog/insektenprotein-hundefutter">Insektenprotein</Link>), Hefen, Insektenfett, Rapsöl, Hericium-Pulver (2,5 %), Reishi-Pulver (2,5 %), Ashwagandha-Wurzelpulver (2 %), Passionsblumenkraut (1,5 %), Baldrianwurzel (1 %), <Link href="/lexikon/inulin">Inulin</Link> aus Zichorienwurzel (1,15 %), Rosmarin.</p>
+                <p><strong>Zusammensetzung laut Hersteller (<a className="src-link" href="https://getdog1.de/products/relax-snack-hunde" target="_blank" rel="noopener noreferrer nofollow">getdog1.de</a>, Variante 1 × 280 g, EAN 4262557510005, Stand {STAND}):</strong> <Link href="/lexikon/suesskartoffel">Süßkartoffeln</Link>* (extrudiert), Pflanzenglycerin, verarbeitetes tierisches Protein (<Link href="/blog/insektenprotein-hundefutter">Hermetia illucens Larvenmehl</Link>), Pilze* (Hericium erinaceus, 2,5 %), Pilze* (Reishi, 2,5 %), Withania somnifera Wurzelpulver 2 %, Hefen und Hefenerzeugnisse*, Passionsblumenkraut* (Passiflora incarnata, 1,5 %), Rohlecithin, <Link href="/lexikon/inulin">Inulin</Link> aus Zichorienwurzel* 1,15 %, Baldrianwurzel* (Valeriana officinalis, 1 %), Insektenfett (Hermetia illucens), Rapsöl, Rosmarin*. *getrocknet {"&"} gemahlen</p>
+                <details className="vt-acc">
+                  <summary>Zusammensetzung laut Händlern (Stand {STAND})</summary>
+                  {DOG1_HAENDLER_ZUSAMMENSETZUNG.map((h) => (
+                    <p key={h.quelle}><strong>{h.href ? <a className="src-link" href={h.href} target="_blank" rel="noopener noreferrer nofollow">{h.quelle}</a> : h.quelle} (Stand {STAND}):</strong> {h.text}</p>
+                  ))}
+                </details>
+                <p>Hersteller- und Händlerangaben sind Online-Deklarationen. Ob andere Packungsgrößen, Multipacks oder Chargen dieselbe Rezeptur haben, wurde nicht geprüft. Abweichungen zwischen Hersteller- und Händlerangaben möglich; maßgeblich ist das Etikett der gelieferten Packung.</p>
                 <p><strong>Zusatzstoffe je kg:</strong> L-Tryptophan (3c440) 40.000 mg, <em>Bacillus velezensis</em> DSM 15544 (4b1820) 3,5 × 10¹⁰ KBE</p>
                 <p><strong>Analytik:</strong> Rohprotein 16 %, Rohfaser 5 %, Rohfett 4 %, Rohasche 8,5 %, Feuchte &lt;14 %</p>
                 <p><strong>Tagesdosis:</strong> 1 Snack pro 5 kg Körpergewicht; „mind. 4 Wochen täglich füttern“. Für einen 20-kg-Hund sind das 4 Snacks (8,00 g; 0,86 €/Tag), für einen 40-kg-Hund 8 Snacks (16,00 g; 1,71 €/Tag; eigene Berechnung auf Basis Amazon.de).</p>
@@ -222,7 +229,6 @@ export default function BeruhigungsmittelHundPage() {
               </>
             }
             pro={[
-              "Die Deklaration ist über fünf Verkaufskanäle wortgleich, das spricht für Sorgfalt.",
               "Hinweis, bei gleichzeitiger Gabe von Arzneimitteln mit beruhigender oder sedierender Wirkung vorher den Tierarzt zu fragen.",
               "Trägerqualität 15/15: kein Zucker, keine Farbstoffe, keine Konservierungsmittel angegeben.",
             ]}

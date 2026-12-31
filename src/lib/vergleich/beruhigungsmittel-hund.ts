@@ -67,7 +67,7 @@ export const PRODUKTE: Produkt[] = [
       { name: "Werbeaussagen", punkte: 3, max: 20, text: "Band 0–5: Produktgrafik „Ashwagandha: kann bei Angst- und Zwangsstörungen unterstützten“ [sic] ist eine krankheitsbezogene Aussage (Art. 13 Abs. 3 VO (EG) Nr. 767/2009); „Innovative Rezeptur für schnelle Ergebnisse“ widerspricht „mind. 4 Wochen täglich füttern“; „vier wissenschaftlich anerkannte Beruhigungs-Wirkstoffe“; „Trennungsangst“." },
       { name: "Trägerqualität", punkte: 15, max: 15, text: "Süßkartoffeln, Glycerin, Insektenprotein, Pilze, Kräuter; kein Zucker, keine Farbstoffe, keine Konservierungsmittel angegeben." },
       { name: "Transparenz – Mengen", punkte: 3, max: 5, text: "Tryptophan mit mg/kg, Kräuter/Pilze mit Prozent, Feuchte <14 %; −2 Hauptkomponenten (Süßkartoffeln, Glycerin, Larvenmehl, Hefen, Insektenfett, Rapsöl, Rosmarin) ohne Prozentangabe." },
-      { name: "Transparenz – Unterlagen", punkte: 3, max: 10, text: "Deklaration über 5 Kanäle wortgleich, Betriebsnummer 07 317 000 0422 und Arzneimittel-Warnhinweis vorhanden; aber kein flaches Rück-/Seitenetikettfoto mit EAN, DLG-Siegel-Badge auf der Dose ohne Prüfbescheid oder Prüfnummer, keine Studiennachweise." },
+      { name: "Transparenz – Unterlagen", punkte: 3, max: 10, text: "Betriebsnummer 07 317 000 0422 und Arzneimittel-Warnhinweis vorhanden; aber kein flaches Rück-/Seitenetikettfoto mit EAN, DLG-Siegel-Badge auf der Dose ohne Prüfbescheid oder Prüfnummer, keine Studiennachweise." },
     ],
     deckelKurz: "Heilaussage: max. 67 (greift nicht)",
     deckel: "Heilaussage („Angst- und Zwangsstörungen“) → Deckel max. 67 (greift bei 40/100 nicht); Krankheitsbezug auf der Produktgrafik bleibt nach unserer Einschätzung der schwerste Kritikpunkt.",
@@ -141,12 +141,21 @@ export const FAQ: { question: string; answer: string }[] = [
   { question: "Wann sollte ich mit meinem Hund zum Tierarzt?", answer: "Wenn der Hund bei Geräuschen panisch reagiert, sich verletzt, nicht mehr frisst oder aggressiv wird, und immer, wenn er Medikamente bekommt." },
 ];
 
+/** DOG1 Relax Snack 280 g: Händlertexte zur Zusammensetzung, jeweils abgerufen am 31.12.2026. */
+export const DOG1_HAENDLER_ZUSAMMENSETZUNG: { quelle: string; href?: string; text: string }[] = [
+  { quelle: "Amazon.de Deutschland, ASIN B0FXMYKN1H, 280 g", text: "Süßkartoffeln* (extrudiert), Pflanzenglycerin, verarbeitetes tierisches Protein (Hermetia illucens Larvenmehl), Pilze* (Hericium erinaceus, 2,5 %), Pilze* (Reishi, 2,5 %), Withania somnifera Wurzelpulver 2 %, Hefen und Hefenerzeugnisse*, Passionsblumenkraut* (Passiflora incarnata, 1,5 %), Rohlecithin, Inulin aus Zichorienwurzel* 1,15 %, Baldrianwurzel* (Valeriana officinalis, 1 %), Insektenfett (Hermetia illucens), Rapsöl, Rosmarin*, *getrocknet und gemahlen." },
+  { quelle: "Shop-Apotheke, 280 g, EAN 4262557510005", href: "https://www.shop-apotheke.com/tiergesundheit/upmTDD9TU/dog1-relax-snack-fuer-hunde.htm", text: "Süßkartoffeln* (extrudiert), Pflanzenglycerin, verarbeitetes tierisches Protein (Hermetia illucens Larvenmehl), Pilze* (Hericium erinaceus, 2,5 %), Pilze* (Reishi, 2,5 %), Withania somnifera Wurzelpulver 2 %, Hefen und Hefenerzeugnisse*, Passionsblumenkraut* (Passiflora incarnata, 1,5 %), Rohlecithin, Inulin aus Zichorienwurzel* 1,15 %, Baldrianwurzel* (Valeriana officinalis, 1 %), Insektenfett (Hermetia illucens), Rapsöl, Rosmarin*. *getrocknet & gemahlen" },
+  { quelle: "DocMorris, 280 g, EAN 4262557510005", href: "https://www.docmorris.de/dog1-relax-snack-zur-beruhigung-fuer-hunde/CK19YM9J", text: "Süßkartoffeln* (extrudiert), Pflanzenglycerin, verarbeitetes tierisches Protein (Hermetia illucens Larvenmehl), Pilze* (Hericium erinaceus, 2,5 %), Pilze* (Reishi, 2,5 %), Withania somnifera Wurzelpulver 2 %, Hefen und Hefenerzeugnisse*, Passionsblumenkraut* (Passiflora incarnata, 1,5 %), Rohlecithin, Inulin aus Zichorienwurzel* 1,15 %, Baldrianwurzel* (Valeriana officinalis, 1 %), Insektenfett (Hermetia illucens), Rapsöl, Rosmarin*, *getrocknet und gemahlen." },
+  { quelle: "Zooplus, 280 g, EAN 4262557510005", href: "https://www.zooplus.de/shop/hunde/hundesnacks/senior/9980182210", text: "Süßkartoffeln* (extrudiert), Pflanzenglycerin, verarbeitetes tierisches Protein (Hermetia illucens Larvenmehl), Pilze* (Hericium erinaceus, 2,5 %), Pilze* (Reishi, 2,5 %), Withania somnifera Wurzelpulver 2 %, Hefen und Hefenerzeugnisse*, Passionsblumenkraut* (Passiflora incarnata, 1,5 %), Rohlecithin, Inulin aus Zichorienwurzel* 1,15 %, Baldrianwurzel* (Valeriana officinalis, 1 %), Insektenfett (Hermetia illucens), Rapsöl, Rosmarin*. *getrocknet & gemahlen" },
+];
+
 export const QUELLEN: { text: string; href?: string }[] = [
-  { text: "DOG1, Relax Snack (Herstellerseite; abgerufen 31.12.2026)", href: "https://getdog1.de/products/relax-snack-hunde" },
+  { text: "DOG1, Relax Snack 1 × 280 g (Herstellerseite, EAN 4262557510005; abgerufen 31.12.2026)", href: "https://getdog1.de/products/relax-snack-hunde" },
   { text: "DOG1, Impressum (abgerufen 31.12.2026)", href: "https://getdog1.de/policies/legal-notice" },
-  { text: "Amazon.de Deutschland, DOG1 Relax Snack B0FXMYKN1H (Händler-/Listingtext, Preisstand 31.12.2026)" },
-  { text: "Shop-Apotheke, DOG1 Relax Snack (EAN 4262557510005)" },
-  { text: "DocMorris und Zooplus, DOG1 Relax Snack (Listingtexte)" },
+  { text: "Amazon.de Deutschland, DOG1 Relax Snack 280 g B0FXMYKN1H (Händler-/Listingtext, abgerufen und Preisstand 31.12.2026)" },
+  { text: "Shop-Apotheke, DOG1 Relax Snack 280 g (EAN 4262557510005; abgerufen 31.12.2026)", href: "https://www.shop-apotheke.com/tiergesundheit/upmTDD9TU/dog1-relax-snack-fuer-hunde.htm" },
+  { text: "DocMorris, DOG1 Relax Snack 280 g (EAN 4262557510005; abgerufen 31.12.2026)", href: "https://www.docmorris.de/dog1-relax-snack-zur-beruhigung-fuer-hunde/CK19YM9J" },
+  { text: "Zooplus, DOG1 Relax Snack 280 g (EAN 4262557510005; abgerufen 31.12.2026)", href: "https://www.zooplus.de/shop/hunde/hundesnacks/senior/9980182210" },
   { text: "mammaly, Relax Time (Herstellerseite; abgerufen 31.12.2026)", href: "https://www.mammaly.de/products/relax-time" },
   { text: "Amazon.de Deutschland, mammaly Relax Time B09YCYN89Y (Händler-/Listingtext, Preisstand 31.12.2026)" },
   { text: "DLG-Prüfbescheid 057697 V3 (mammaly Relax Time, 14.10.2026, Peturo GmbH, 350 g, GTIN 4270001589231; nur Seite 1 von 8 öffentlich)" },
