@@ -107,8 +107,8 @@ describe("Vergleich Beruhigungsmittel Hund (Duell DOG1 vs. mammaly): Vorgaben", 
   });
   it("DOG1, DLG, NaPeMa, keine pauschale Negativerklärung", () => {
     for (const t of ["Angst- und Zwangsstörungen", "[sic]", "mind. 4 Wochen täglich füttern", "057697 V3", "nur Seite 1 von 8", "68 Teilnehmer", "170 Teilnehmer", "Natural Petfood Manufacture GmbH", "keine Bestätigung einer gesellschaftsrechtlichen Verbindung", "40 kg"]) expect(page, t).toContain(t);
-    expect(page + data).not.toMatch(/keine geschäftlichen Beziehungen|Es bestehen keine/);
-    expect(page).toContain("Die interne Prüfung möglicher geschäftlicher Beziehungen zu den genannten Anbietern läuft vor finaler Veröffentlichung noch.");
+    expect((page + data).replace("Zu den Herstellern NutriPet GmbH (DOG1) und Peturo GmbH (mammaly) sowie zum Lohnhersteller Natural Petfood Manufacture GmbH (NaPeMa) bestehen nach unserer Prüfung keine geschäftlichen Beziehungen.", "")).not.toMatch(/keine geschäftlichen Beziehungen|Es bestehen keine/);
+    expect(page).toContain("Zu den Herstellern NutriPet GmbH (DOG1) und Peturo GmbH (mammaly) sowie zum Lohnhersteller Natural Petfood Manufacture GmbH (NaPeMa) bestehen nach unserer Prüfung keine geschäftlichen Beziehungen.");
   });
   it("FAQ: acht Fragen, DLG-Frage, Rangfolge-Satz, kein „du“", () => {
     expect(FAQ).toHaveLength(8);

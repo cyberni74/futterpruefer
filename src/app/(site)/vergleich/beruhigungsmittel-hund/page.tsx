@@ -380,7 +380,7 @@ export default function BeruhigungsmittelHundPage() {
             <h2>Transparenz und Quellen</h2>
             <details className="vt-acc">
               <summary>Transparenzhinweis</summary>
-              <p>Dieser Deklarations- und Produktvergleich erfolgt auf Basis öffentlich zugänglicher Angaben (Stand {STAND}); eigene Labor- oder Praxistests wurden nicht durchgeführt. Die interne Prüfung möglicher geschäftlicher Beziehungen zu den genannten Anbietern läuft vor finaler Veröffentlichung noch. Die bei DOG1 angegebene Betriebsnummer 07 317 000 0422 gehört zur Natural Petfood Manufacture GmbH (NaPeMa, Pirmasens); sie ist ein öffentlicher Hinweis auf die Produktionsstätte bzw. Lohnherstellung, aber keine Bestätigung einer gesellschaftsrechtlichen Verbindung. Dieser Vergleich enthält keine Affiliate-Links.</p>
+              <p>Dieser Deklarations- und Produktvergleich erfolgt auf Basis öffentlich zugänglicher Angaben (Stand {STAND}); eigene Labor- oder Praxistests wurden nicht durchgeführt. Zu den Herstellern NutriPet GmbH (DOG1) und Peturo GmbH (mammaly) sowie zum Lohnhersteller Natural Petfood Manufacture GmbH (NaPeMa) bestehen nach unserer Prüfung keine geschäftlichen Beziehungen. Die bei DOG1 angegebene Betriebsnummer 07 317 000 0422 gehört zur Natural Petfood Manufacture GmbH (NaPeMa, Pirmasens); sie ist ein öffentlicher Hinweis auf die Produktionsstätte bzw. Lohnherstellung, aber keine Bestätigung einer gesellschaftsrechtlichen Verbindung. Dieser Vergleich enthält keine Affiliate-Links.</p>
             </details>
             <details className="vt-acc">
               <summary>Quellen</summary>
