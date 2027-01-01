@@ -63,6 +63,10 @@
 .prose-fp .vt-gauges { display: grid; gap: .85rem; grid-template-columns: 1fr; }
 @media (min-width: 40rem) { .prose-fp .vt-gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 64rem) { .prose-fp .vt-gauges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Duell (genau 2 Karten): 2 Spalten in Kartenbreite des Dreier-Rasters, zentriert. */
+@media (min-width: 64rem) {
+  .prose-fp .vt-gauges:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc((100% - 1.7rem) * 2 / 3 + .85rem); margin-inline: auto; }
+}
 .prose-fp a.vt-gauge-card {
   display: grid; grid-template-columns: auto 1fr; grid-template-areas: "g p" "g n" "g a" "g m";
   align-items: center; column-gap: 1rem; row-gap: .2rem;
