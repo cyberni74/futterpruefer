@@ -73,7 +73,9 @@ const nextConfig: NextConfig = {
     return rules;
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+    ];
   },
   turbopack: {
     rules: {

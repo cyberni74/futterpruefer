@@ -26,6 +26,7 @@ export const STATIC_LASTMOD: Record<string, Date> = {
   "/glossar": new Date("2026-11-13T12:23:38.000Z"),
   "/impressum": new Date("2026-10-23T15:47:51.000Z"),
   "/datenschutz": new Date("2026-11-13T12:23:38.000Z"),
+  "/vergleich/beruhigungsmittel-hund": new Date("2026-12-31T00:00:00.000Z"),
 };
 
 /** Marken mit nur einem veröffentlichten Test bleiben erreichbar, kommen aber nicht in die Sitemap. */
@@ -53,6 +54,7 @@ const STATIC_PATHS = [
   "/glossar",
   "/impressum",
   "/datenschutz",
+  "/vergleich/beruhigungsmittel-hund",
 ] as const;
 
 export type SitemapEntry = {
